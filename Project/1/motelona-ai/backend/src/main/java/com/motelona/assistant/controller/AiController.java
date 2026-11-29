@@ -8,6 +8,7 @@ import com.motelona.assistant.search.SearchProvider;
 import com.motelona.assistant.service.AiChatService;
 import com.motelona.assistant.service.RateLimitService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -30,28 +31,32 @@ public class AiController {
     @GetMapping("/health")
     public Map<String, Object> health() {
         boolean modelConfigured = aiChatService.isAiConfigured();
-        String configuredProviders = String.join(", ", aiChatService.configuredProviders());
+        String presentationProvider = aiChatService.presentationProvider();
+        if (presentationProvider == null || presentationProvider.isBlank()) presentationProvider = "not-configured";
         return Map.ofEntries(
                 Map.entry("backend", "up"),
                 Map.entry("model", aiChatService.modelName()),
                 Map.entry("provider", aiChatService.activeProvider()),
-                Map.entry("engine", "model-provider-chain"),
-                Map.entry("engineVersion", "Scope guard + Gemini/Groq/OpenRouter failover + local knowledge fallback"),
+                Map.entry("engine", "gemini-developer-api"),
+                Map.entry("engineVersion", "Gemini API 1 answer generation + Gemini API 2 presentation + local fallback"),
                 Map.entry("apiKeyRequired", false),
                 Map.entry("apiKeyConfigured", modelConfigured),
                 Map.entry("modelConfigured", modelConfigured),
                 Map.entry("configuredProviders", aiChatService.configuredProviders()),
+                Map.entry("answerApiConfigured", modelConfigured),
+                Map.entry("presentationApiConfigured", aiChatService.isPresentationConfigured()),
+                Map.entry("presentationProvider", presentationProvider),
                 Map.entry("chatReady", aiChatService.isChatReady()),
                 Map.entry("fallbackEnabled", true),
                 Map.entry("message", modelConfigured
-                        ? "Configured providers: " + configuredProviders + ". Portfolio scope checks run before model requests; provider access is checked on the first request."
-                        : "No hosted model provider is configured. Portfolio answers remain available through the local knowledge fallback."),
+                        ? "Gemini API 1 is configured. It tries key 1, then key 2 on authentication or quota errors. API 2 uses key 3 when available; its failure preserves the API 1 answer."
+                        : "Gemini API 1 keys are not configured. Portfolio answers remain available through the local knowledge fallback."),
                 Map.entry("internetSearchEnabled", aiChatService.isInternetSearchEnabled()),
                 Map.entry("internetSearchProvider", aiChatService.webSearchProvider()));
     }
 
     @PostMapping("/chat")
-    public ChatResponse chat(@RequestBody ChatRequest request, HttpServletRequest http) {
+    public ChatResponse chat(@Valid @RequestBody ChatRequest request, HttpServletRequest http) {
         String ip = http.getRemoteAddr();
         rateLimit.check("ai-chat-minute", ip, 12, Duration.ofMinutes(1));
         rateLimit.check("ai-chat-day", ip, 100, Duration.ofDays(1));
@@ -59,7 +64,7 @@ public class AiController {
     }
 
     @PostMapping("/explain")
-    public ChatResponse explain(@RequestBody ExplainRequest request, HttpServletRequest http) {
+    public ChatResponse explain(@Valid @RequestBody ExplainRequest request, HttpServletRequest http) {
         String ip = http.getRemoteAddr();
         rateLimit.check("ai-explain-minute", ip, 20, Duration.ofMinutes(1));
         rateLimit.check("ai-explain-day", ip, 150, Duration.ofDays(1));
@@ -67,7 +72,7 @@ public class AiController {
     }
 
     @PostMapping("/search")
-    public Map<String, Object> search(@RequestBody WebsiteSearchRequest request, HttpServletRequest http) {
+    public Map<String, Object> search(@Valid @RequestBody WebsiteSearchRequest request, HttpServletRequest http) {
         rateLimit.check("ai-search", http.getRemoteAddr(), 30, Duration.ofMinutes(1));
         if (request == null) throw new IllegalArgumentException("Request body is required.");
         var results = aiChatService.searchWebsite(request.query(), request.websiteContext());

@@ -130,8 +130,8 @@ public class LocalAiEngine {
                 "do you store my chat", "do you store my messages", "is my chat saved", "are my messages saved",
                 "where does my message go", "who can see my chat", "is my data sent")) {
             return vi
-                    ? "Lịch sử chat và bộ nhớ dài hạn có lựa chọn riêng trong Quyền riêng tư & bộ nhớ. Lịch sử chỉ được lưu khi bạn bật; bộ nhớ chỉ lưu khi bạn bật và chủ động yêu cầu ghi nhớ. Nếu có API model, câu hỏi cùng phần trang/tài liệu liên quan có thể được gửi tới provider để tạo câu trả lời. Đừng gửi mật khẩu hoặc khóa API."
-                    : "Chat history and long-term memory have separate controls under Privacy & memory. History is saved only when enabled; memory is saved only when enabled and you explicitly ask MoteLona to remember something. If a model API is configured, your question and relevant page/project evidence may be sent to that provider. Do not share passwords or API keys.";
+                    ? "Lịch sử chat và bộ nhớ dài hạn có lựa chọn riêng trong Quyền riêng tư & bộ nhớ. Lịch sử chỉ được lưu khi bạn bật; bộ nhớ chỉ lưu khi bạn bật và chủ động yêu cầu ghi nhớ. Khi cần tổng hợp, API 1 dùng khóa 1 rồi khóa 2 nếu Google từ chối hoặc giới hạn khóa 1; API 2 dùng khóa 3 để trình bày câu trả lời. Nếu API 2 lỗi, ứng dụng giữ câu API 1. Đừng gửi mật khẩu hoặc khóa API."
+                    : "Chat history and long-term memory have separate controls under Privacy & memory. History is saved only when enabled; memory is saved only when enabled and you explicitly ask MoteLona to remember something. When synthesis is needed, API 1 uses key 1 and then key 2 if Google rejects or rate-limits key 1; API 2 uses key 3 to present the answer. If API 2 fails, MoteLona keeps API 1's answer. Do not share passwords or API keys.";
         }
         if (containsAny(q, "du lieu trong database", "database portfolio co gi", "database portfolio co nhung du lieu nao",
                 "database portfolio hien co nhung du lieu gi", "database co nhung gi", "du lieu mongodb", "du lieu trong mongo",
@@ -144,8 +144,8 @@ public class LocalAiEngine {
         if (containsAny(q, "api free", "free api", "api mien phi", "het quota", "he quota",
                 "provider loi", "model loi", "api cham", "api slow", "quota limit")) {
             return vi
-                    ? "MoteLona tìm câu trả lời trong Portfolio và tài liệu cục bộ trước; câu FAQ có căn cứ không cần gọi model. Câu cần tổng hợp mới dùng provider đã cấu hình, với giới hạn thời gian chung cho cả lượt gọi. Nếu provider lỗi hoặc hết thời gian, MoteLona dùng câu trả lời cục bộ khi có hoặc báo bạn thử lại. Hạn mức free tùy provider và tài khoản."
-                    : "MoteLona checks the Portfolio and local project files first, so supported FAQs do not need a model call. Questions that need synthesis use a configured provider under a shared time budget. If providers fail or run out of time, MoteLona uses a local answer when available or asks you to try again. Free limits depend on the provider and account.";
+                    ? "MoteLona tìm câu trả lời trong Portfolio và tài liệu cục bộ trước; FAQ có căn cứ không cần gọi model. Câu cần tổng hợp sẽ dùng API 1: khóa 1 trước, khóa 2 nếu Google trả HTTP 401, 403 hoặc 429. API 2 dùng khóa 3 để trình bày câu của API 1; nếu API 2 lỗi thì vẫn trả câu API 1. Nếu API 1 không dùng được, MoteLona dùng câu cục bộ khi có hoặc đề nghị thử lại. Quota Google được chia sẻ theo project."
+                    : "MoteLona checks the Portfolio and local project files first, so supported FAQs do not need a model call. Questions needing synthesis use API 1: key 1 first, then key 2 if Google returns HTTP 401, 403 or 429. API 2 uses key 3 to present API 1's answer; if API 2 fails, the API 1 answer is still returned. If API 1 is unavailable, MoteLona uses a local answer when available or asks you to retry. Google quota is shared by project.";
         }
         return null;
     }

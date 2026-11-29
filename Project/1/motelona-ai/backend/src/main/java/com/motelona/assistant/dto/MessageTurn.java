@@ -1,3 +1,10 @@
 package com.motelona.assistant.dto;
 
-public record MessageTurn(String role, String content) { }
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record MessageTurn(
+        @NotBlank @Pattern(regexp = "user|assistant") String role,
+        @NotBlank @Size(max = 1200) String content
+) { }

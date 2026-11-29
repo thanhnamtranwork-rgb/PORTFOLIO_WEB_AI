@@ -21,6 +21,8 @@ class AiControllerHealthTest {
         when(aiChatService.activeProvider()).thenReturn("gemini");
         when(aiChatService.isAiConfigured()).thenReturn(true);
         when(aiChatService.isChatReady()).thenReturn(true);
+        when(aiChatService.isPresentationConfigured()).thenReturn(true);
+        when(aiChatService.presentationProvider()).thenReturn("gemini");
         when(aiChatService.isInternetSearchEnabled()).thenReturn(true);
         when(aiChatService.webSearchProvider()).thenReturn("Public web search and source reading");
         AiController controller = new AiController(aiChatService, mock(RateLimitService.class), searchProvider);
@@ -28,12 +30,16 @@ class AiControllerHealthTest {
         assertEquals("up", health.get("backend"));
         assertEquals("gemini-3.8-flash", health.get("model"));
         assertEquals("gemini", health.get("provider"));
-        assertEquals("model-provider-chain", health.get("engine"));
-        assertEquals("Scope guard + Gemini/Groq/OpenRouter failover + local knowledge fallback", health.get("engineVersion"));
+        assertEquals("gemini-developer-api", health.get("engine"));
+        assertEquals("Gemini API 1 answer generation + Gemini API 2 presentation + local fallback", health.get("engineVersion"));
         assertEquals(false, health.get("apiKeyRequired"));
         assertTrue((Boolean) health.get("modelConfigured"));
         assertTrue((Boolean) health.get("chatReady"));
-        assertTrue(String.valueOf(health.get("message")).contains("scope checks run before model requests"));
+        assertTrue((Boolean) health.get("answerApiConfigured"));
+        assertTrue((Boolean) health.get("presentationApiConfigured"));
+        assertEquals("gemini", health.get("presentationProvider"));
+        assertTrue(String.valueOf(health.get("message")).contains("tries key 1, then key 2"));
+        assertTrue(String.valueOf(health.get("message")).contains("API 2 uses key 3"));
         assertTrue((Boolean) health.get("internetSearchEnabled"));
         assertTrue(String.valueOf(health.get("internetSearchProvider")).contains("Public web search"));
     }

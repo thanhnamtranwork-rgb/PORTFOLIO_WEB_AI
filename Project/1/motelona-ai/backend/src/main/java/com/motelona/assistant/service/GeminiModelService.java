@@ -8,8 +8,11 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
@@ -18,39 +21,77 @@ import tools.jackson.databind.node.ObjectNode;
 
 /** Calls Google's Gemini generateContent API from the server; credentials never reach the browser. */
 @Service
-public class GeminiModelService implements GenerativeModelProvider {
+public class GeminiModelService {
     private static final Logger log = LoggerFactory.getLogger(GeminiModelService.class);
+    static final String FREE_TIER_MODEL = "gemini-3.8-flash";
+    private static final String GENERATE_CONTENT_ENDPOINT =
+            "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent";
     private final ObjectMapper mapper;
     private final HttpClient client;
-    private final String apiKey;
+    private final List<ApiCredential> answerApiKeys;
+    private final String presentationApiKey;
     private final String endpointTemplate;
     private final String model;
 
+    @Autowired
     public GeminiModelService(ObjectMapper mapper,
-                              @Value("${motelona.gemini.api-key:}") String apiKey,
-                              @Value("${motelona.gemini.endpoint:https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent}") String endpoint,
-                              @Value("${motelona.gemini.model:gemini-3.8-flash}") String model) {
+                              @Value("${motelona.gemini.api-key-1:}") String apiKey1,
+                              @Value("${motelona.gemini.api-key-2:}") String apiKey2,
+                              @Value("${motelona.gemini.api-key-3:}") String apiKey3) {
+        this(mapper, apiKey1, apiKey2, apiKey3, GENERATE_CONTENT_ENDPOINT, FREE_TIER_MODEL);
+    }
+
+    GeminiModelService(ObjectMapper mapper, String apiKey1, String apiKey2, String apiKey3,
+                       String endpoint, String model) {
         this.mapper = mapper;
-        this.apiKey = apiKey == null ? "" : apiKey.trim();
+        this.answerApiKeys = answerCredentials(apiKey1, apiKey2);
+        this.presentationApiKey = normalizeKey(apiKey3);
         this.endpointTemplate = endpoint == null || endpoint.isBlank()
-                ? "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent" : endpoint.trim();
-        this.model = model == null || model.isBlank() ? "gemini-3.8-flash" : model.trim();
+                ? GENERATE_CONTENT_ENDPOINT : endpoint.trim();
+        this.model = model == null || model.isBlank() ? FREE_TIER_MODEL : model.trim();
         this.client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build();
     }
 
-    @Override public String name() { return "gemini"; }
-    @Override public int priority() { return 10; }
-    @Override public boolean isConfigured() { return !apiKey.isBlank(); }
-    @Override public String modelName() { return model; }
+    public String name() { return "gemini"; }
+    public boolean isConfigured() { return !answerApiKeys.isEmpty(); }
+    public boolean isPresentationConfigured() { return !presentationApiKey.isBlank(); }
+    public String modelName() { return model; }
 
-    @Override
     public String answer(ModelPrompt prompt) {
         return answer(prompt, Duration.ofSeconds(20));
     }
 
-    @Override
     public String answer(ModelPrompt prompt, Duration timeout) {
         if (!isConfigured()) throw new AiUnavailableException("Gemini chưa được cấu hình.");
+        Duration totalTimeout = timeout == null || timeout.isNegative() || timeout.isZero()
+                ? Duration.ofSeconds(20) : timeout;
+        long deadline = System.nanoTime() + totalTimeout.toNanos();
+        RuntimeException lastKeyFailure = null;
+        for (ApiCredential credential : answerApiKeys) {
+            long remainingNanos = deadline - System.nanoTime();
+            if (remainingNanos <= 0) break;
+            try {
+                return answerWithKey(prompt, Duration.ofNanos(remainingNanos), credential.value());
+            } catch (ApiKeyUnavailableException ex) {
+                lastKeyFailure = ex;
+                log.warn("Gemini API 1 key slot {} returned HTTP {}; trying the next configured key",
+                        credential.slot(), ex.statusCode());
+            }
+        }
+        if (lastKeyFailure != null) throw lastKeyFailure;
+        if (System.nanoTime() >= deadline) {
+            throw new AiUnavailableException("Hết thời gian thử các Gemini API key đã cấu hình.");
+        }
+        throw new AiUnavailableException("Gemini chưa được cấu hình.");
+    }
+
+    /** API 2 is pinned to key 3 and never borrows either API 1 key. */
+    public String answerPresentation(ModelPrompt prompt, Duration timeout) {
+        if (!isPresentationConfigured()) throw new AiUnavailableException("Gemini API 2 chưa được cấu hình.");
+        return answerWithKey(prompt, timeout, presentationApiKey);
+    }
+
+    private String answerWithKey(ModelPrompt prompt, Duration timeout, String apiKey) {
         Duration requestTimeout = timeout == null || timeout.isNegative() || timeout.isZero()
                 ? Duration.ofSeconds(20) : timeout;
         ObjectNode body = mapper.createObjectNode();
@@ -97,10 +138,27 @@ public class GeminiModelService implements GenerativeModelProvider {
     }
 
     private AiUnavailableException apiError(int status) {
-        if (status == 401 || status == 403) return new AiUnavailableException("Gemini từ chối API key hoặc quyền truy cập.");
-        if (status == 429) return new AiUnavailableException("Gemini đang giới hạn yêu cầu hoặc đã hết quota.");
+        if (status == 401 || status == 403) {
+            return new ApiKeyUnavailableException("Gemini từ chối API key hoặc quyền truy cập.", status);
+        }
+        if (status == 429) {
+            return new ApiKeyUnavailableException("Gemini đang giới hạn yêu cầu hoặc đã hết quota.", status);
+        }
         if (status >= 500 || status == 408) return new AiUnavailableException("Gemini đang tạm thời gặp sự cố.");
         return new AiUnavailableException("Gemini từ chối yêu cầu; hãy kiểm tra model và endpoint.");
+    }
+
+    private static List<ApiCredential> answerCredentials(String apiKey1, String apiKey2) {
+        List<ApiCredential> credentials = new ArrayList<>(2);
+        String first = normalizeKey(apiKey1);
+        String second = normalizeKey(apiKey2);
+        if (!first.isBlank()) credentials.add(new ApiCredential(1, first));
+        if (!second.isBlank() && !second.equals(first)) credentials.add(new ApiCredential(2, second));
+        return List.copyOf(credentials);
+    }
+
+    private static String normalizeKey(String apiKey) {
+        return apiKey == null ? "" : apiKey.trim();
     }
 
     private String extractOutputText(JsonNode response) {
@@ -125,5 +183,18 @@ public class GeminiModelService implements GenerativeModelProvider {
             }
         }
         return output.toString().trim();
+    }
+
+    private record ApiCredential(int slot, String value) { }
+
+    private static final class ApiKeyUnavailableException extends AiUnavailableException {
+        private final int statusCode;
+
+        private ApiKeyUnavailableException(String message, int statusCode) {
+            super(message);
+            this.statusCode = statusCode;
+        }
+
+        private int statusCode() { return statusCode; }
     }
 }

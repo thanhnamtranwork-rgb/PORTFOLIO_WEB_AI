@@ -17,7 +17,7 @@ class ApiSecurityHeadersFilterTest {
             @Override public int getContentLength() { return -1; }
             @Override public long getContentLengthLong() { return -1; }
         };
-        request.setContent(new byte[64 * 1024 + 1]);
+        request.setContent(new byte[256 * 1024 + 1]);
         MockHttpServletResponse response = new MockHttpServletResponse();
         AtomicReference<byte[]> receivedBody = new AtomicReference<>();
 

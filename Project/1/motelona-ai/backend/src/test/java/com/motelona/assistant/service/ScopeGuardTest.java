@@ -13,7 +13,7 @@ class ScopeGuardTest {
 
     @Test void portfolioAndProjectTopicsRemainAvailable() {
         assertTrue(guard.allows("Theo README của dự án, model Gemini là gì?", "", false));
-        assertTrue(guard.allows("How does OpenRouter fail over in this project?", "", false));
+        assertTrue(guard.allows("How does Gemini API 1 switch to key 2 after a quota error?", "", false));
         assertTrue(guard.allows("Thêm một câu hỏi tiếp theo", "user: Bạn học trường nào?", false));
     }
 

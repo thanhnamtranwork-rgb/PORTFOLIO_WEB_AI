@@ -42,7 +42,7 @@ Khi backend khởi động, MongoPortfolioInitializer.java:
 3. Thêm dữ liệu mẫu vào collection còn trống.
 4. Không nạp lại collection đã có dữ liệu, để tránh ghi đè nội dung đã sửa trong Compass.
 
-Vì vậy sửa file seed không tự đổi dữ liệu trong database hiện tại. Để sửa nội dung đang dùng, mở document tương ứng trong Compass hoặc viết một migration có chủ đích. Sao lưu trước khi sửa hàng loạt.
+Ngoại lệ có chủ đích: khi backend khởi động, document MoteLona có `_id` `motelona-ai-website-assistant` chỉ được đồng bộ các trường mô tả song ngữ, công nghệ và `demoUrl` từ seed để nội dung khớp với ứng dụng. Các trường khác của document và các project khác được giữ nguyên. Sửa các dữ liệu còn lại trong Compass không bị ghi đè.
 
 ## 4. Những collection chính
 

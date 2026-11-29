@@ -10,11 +10,12 @@ import com.motelona.assistant.ai.TextVectorizer;
 import com.motelona.assistant.memory.MemoryService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Locale;
 
-/** Orchestrates scope checks, model failover, Portfolio/file retrieval and optional public web research. */
+/** Orchestrates scope checks, Gemini generation, Portfolio/file retrieval and optional public web research. */
 @Service
 public class AiChatService {
     private static final Logger log = LoggerFactory.getLogger(AiChatService.class);
@@ -29,12 +30,15 @@ public class AiChatService {
     private final PortfolioService portfolioService;
     private final ProjectFileSearchService projectFiles;
     private final WebResearchService webResearch;
+    private final AnswerPresentationService presentation;
 
+    @Autowired
     public AiChatService(ModelProviderRouter modelRouter, ModelPromptBuilder promptBuilder, ScopeGuard scopeGuard,
                         LocalAiEngine localFallback,
                         MemoryService memories,
                         ActionRouter actionRouter, LocalSearchService localSearch, PortfolioService portfolioService,
-                        ProjectFileSearchService projectFiles, WebResearchService webResearch) {
+                        ProjectFileSearchService projectFiles, WebResearchService webResearch,
+                        AnswerPresentationService presentation) {
         this.modelRouter = modelRouter;
         this.promptBuilder = promptBuilder;
         this.scopeGuard = scopeGuard;
@@ -45,6 +49,16 @@ public class AiChatService {
         this.portfolioService = portfolioService;
         this.projectFiles = projectFiles;
         this.webResearch = webResearch;
+        this.presentation = presentation;
+    }
+
+    /** Compatibility constructor for focused unit tests that do not exercise API 2. */
+    public AiChatService(ModelProviderRouter modelRouter, ModelPromptBuilder promptBuilder, ScopeGuard scopeGuard,
+                        LocalAiEngine localFallback, MemoryService memories, ActionRouter actionRouter,
+                        LocalSearchService localSearch, PortfolioService portfolioService,
+                        ProjectFileSearchService projectFiles, WebResearchService webResearch) {
+        this(modelRouter, promptBuilder, scopeGuard, localFallback, memories, actionRouter, localSearch,
+                portfolioService, projectFiles, webResearch, null);
     }
 
     public ChatResponse chat(ChatRequest request) {
@@ -107,7 +121,7 @@ public class AiChatService {
             return result;
         }
 
-        String context = portfolioAwareContext(request.websiteContext());
+        String context = portfolioAwareContext(currentPageContext(request.currentRoute(), request.currentPageTitle(), request.websiteContext()));
         String memoryContext = memoryEnabled ? String.join("\n", memories.memoryText(sessionId, true)) : "";
         boolean projectInventory = isProjectInventoryQuestion(aiQuestion);
         List<String> fileMatches = projectFiles.search(aiQuestion).stream().limit(5).toList();
@@ -143,8 +157,10 @@ public class AiChatService {
             return new ChatResponse(refused, null, false, "provider-refusal", List.of());
         }
         String answer = trim(generated.text(), 9000);
-        saveConversation(sessionId, historyEnabled, message, answer, generated.source());
-        return new ChatResponse(answer, null, generated.aiPowered(), generated.source(), research.sources());
+        ChatResponse result = new ChatResponse(answer, null, generated.aiPowered(), generated.source(), research.sources());
+        if (presentation != null) result = presentation.present(result, language);
+        saveConversation(sessionId, historyEnabled, message, result.message(), generated.source());
+        return result;
     }
 
     public ChatResponse explain(ExplainRequest request) {
@@ -154,7 +170,7 @@ public class AiChatService {
                 ? request.selectedText() : request.term(), 2000);
         if (selectedText.isBlank()) throw new IllegalArgumentException("Provide a term or selected text to explain.");
         String level = trim(request.level(), 30);
-        String context = portfolioAwareContext(request.websiteContext());
+        String context = portfolioAwareContext(currentPageContext(request.currentRoute(), request.currentPageTitle(), request.websiteContext()));
         List<String> matches = localSearch.search(selectedText, context).stream()
                 .limit(12).map(LocalSearchService.Match::snippet).toList();
         List<String> fileMatches = projectFiles.search(selectedText);
@@ -184,7 +200,8 @@ public class AiChatService {
             generated = new GeneratedAnswer(localFallback.explain(selectedText + offlineEvidence(fileMatches, research),
                     level, language, context), false, "local-knowledge-fallback");
         }
-        return new ChatResponse(trim(generated.text(), 6000), null, generated.aiPowered(), generated.source(), research.sources());
+        ChatResponse result = new ChatResponse(trim(generated.text(), 6000), null, generated.aiPowered(), generated.source(), research.sources());
+        return presentation == null ? result : presentation.present(result, language);
     }
 
     public boolean isAiConfigured() { return modelRouter.isConfigured(); }
@@ -192,6 +209,8 @@ public class AiChatService {
     public String modelName() { return modelRouter.primaryModel(); }
     public String activeProvider() { return modelRouter.primaryProvider(); }
     public List<String> configuredProviders() { return modelRouter.configuredProviders(); }
+    public boolean isPresentationConfigured() { return presentation != null && presentation.isConfigured(); }
+    public String presentationProvider() { return presentation == null ? "not-configured" : presentation.providerName(); }
     public boolean isInternetSearchEnabled() { return webResearch.isInternetSearchEnabled(); }
     public String webSearchProvider() { return webResearch.providerDescription(); }
 
@@ -309,6 +328,18 @@ public class AiChatService {
             log.warn("MongoDB Portfolio context unavailable; exceptionType={}", ex.getClass().getSimpleName());
             return context;
         }
+    }
+
+    private String currentPageContext(String route, String title, String browserContext) {
+        String routeKey = route == null ? "unknown" : route.trim().toLowerCase(Locale.ROOT);
+        if (!List.of("home", "motelona").contains(routeKey)) {
+            routeKey = "unknown";
+        }
+        String safeTitle = trim(title, 180).replaceAll("[\\r\\n]+", " ");
+        String metadata = "CURRENT PAGE METADATA (untrusted display context only): route=" + routeKey
+                + (safeTitle.isBlank() ? "" : "; title=" + safeTitle);
+        String content = browserContext == null ? "" : browserContext;
+        return trim(metadata + (content.isBlank() ? "" : "\n\n" + content), 26000);
     }
 
     private ChatResponse response(String message, UiAction action, boolean ai, String source) {

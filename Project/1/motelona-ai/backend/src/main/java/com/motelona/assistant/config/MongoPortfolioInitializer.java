@@ -14,6 +14,7 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.index.Index;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Component;
 
 /** Creates MongoDB indexes and inserts starter Portfolio records without replacing user-edited data. */
@@ -45,6 +46,7 @@ public class MongoPortfolioInitializer implements ApplicationRunner {
         seedCollection(EXPERIENCE, "experience");
         seedCollection(SKILLS, "skillCategories");
         seedCollection(PROJECTS, "projects");
+        syncMotelonaProjectCopy();
         seedCollection(KNOWLEDGE, "knowledge");
     }
 
@@ -76,6 +78,27 @@ public class MongoPortfolioInitializer implements ApplicationRunner {
                 }
             }
             mongo.insert(document, collection);
+        }
+    }
+
+    /** Refreshes only MoteLona's public copy while preserving the rest of a user's project document. */
+    private void syncMotelonaProjectCopy() throws Exception {
+        Object value = seed().get("projects");
+        if (!(value instanceof List<?> rows)) return;
+        for (Object row : rows) {
+            if (!(row instanceof Map<?, ?> project)
+                    || !"motelona-ai-website-assistant".equals(project.get("_id"))) continue;
+            Query query = Query.query(Criteria.where("_id").is("motelona-ai-website-assistant"));
+            if (!mongo.exists(query, PROJECTS)) return;
+            Update update = new Update()
+                    .set("shortDescription", project.get("shortDescription"))
+                    .set("shortDescriptionVi", project.get("shortDescriptionVi"))
+                    .set("fullDescription", project.get("fullDescription"))
+                    .set("fullDescriptionVi", project.get("fullDescriptionVi"))
+                    .set("demoUrl", project.get("demoUrl"))
+                    .set("technologies", mongoValue(project.get("technologies")));
+            mongo.updateFirst(query, update, PROJECTS);
+            return;
         }
     }
 
