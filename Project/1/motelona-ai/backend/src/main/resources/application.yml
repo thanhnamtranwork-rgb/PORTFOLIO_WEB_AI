@@ -12,21 +12,16 @@ spring:
     uri: ${MONGODB_URI:mongodb://127.0.0.1:27017/motelona_portfolio}
 motelona:
   gemini:
-    api-key: ${GEMINI_API_KEY:}
-    endpoint: ${GEMINI_API_ENDPOINT:https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent}
-    model: ${GEMINI_MODEL:gemini-3.8-flash}
-  providers:
-    groq:
-      api-key: ${GROQ_API_KEY:}
-      endpoint: ${GROQ_API_ENDPOINT:https://api.groq.com/openai/v1/chat/completions}
-      model: ${GROQ_MODEL:openai/gpt-oss-20b}
-    openrouter:
-      api-key: ${OPENROUTER_API_KEY:}
-      endpoint: ${OPENROUTER_API_ENDPOINT:https://openrouter.ai/api/v1/chat/completions}
-      model: ${OPENROUTER_MODEL:openrouter/free}
+    api-key-1: ${GEMINI_API_KEY_1:}
+    api-key-2: ${GEMINI_API_KEY_2:}
+    api-key-3: ${GEMINI_API_KEY_3:}
   project-root: ${MOTELONA_PROJECT_ROOT:../../../../}
   cors:
     allowed-origins: ${MOTELONA_CORS_ORIGINS:http://localhost:5500,http://127.0.0.1:5500,http://localhost:8000,http://127.0.0.1:8000}
+  presentation:
+    enabled: ${MOTELONA_PRESENTATION_ENABLED:true}
+    timeout-ms: ${MOTELONA_PRESENTATION_TIMEOUT_MS:6000}
+    max-output-tokens: ${MOTELONA_PRESENTATION_MAX_OUTPUT_TOKENS:700}
 logging:
   level:
     com.motelona.assistant: INFO

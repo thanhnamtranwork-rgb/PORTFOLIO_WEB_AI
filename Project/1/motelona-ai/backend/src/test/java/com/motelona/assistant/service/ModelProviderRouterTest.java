@@ -1,72 +1,90 @@
 package com.motelona.assistant.service;
 
-import java.util.List;
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+import tools.jackson.databind.ObjectMapper;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ModelProviderRouterTest {
-    @Test void fallsThroughToNextConfiguredProviderAndReportsTheProviderThatAnswered() {
-        AtomicInteger firstCalls = new AtomicInteger();
-        AtomicInteger secondCalls = new AtomicInteger();
-        GenerativeModelProvider first = provider("gemini", 10, () -> {
-            firstCalls.incrementAndGet();
-            throw new AiUnavailableException("quota");
-        });
-        GenerativeModelProvider second = provider("groq", 20, () -> {
-            secondCalls.incrementAndGet();
-            return "backup answer";
-        });
-        var router = new ModelProviderRouter(List.of(second, first));
+    private static final String MODEL = "gemini-3.8-flash";
 
-        var answer = router.answer(new ModelPrompt("system", "user", 128));
+    @Test
+    void routesHostedAnswersToGeminiOnce() throws Exception {
+        AtomicInteger calls = new AtomicInteger();
+        String payload = """
+                {"candidates":[{"content":{"parts":[{"text":"Gemini answer"}]}}]}
+                """;
+        HttpServer server = server(200, payload, calls);
+        server.start();
+        try {
+            ModelProviderRouter router = router(server, "test-key");
 
-        assertEquals("groq", answer.provider());
-        assertEquals("backup answer", answer.text());
-        assertEquals(1, firstCalls.get());
-        assertEquals(1, secondCalls.get());
+            var answer = router.answer(new ModelPrompt("system", "user", 128));
+
+            assertEquals("gemini", answer.provider());
+            assertEquals(MODEL, answer.model());
+            assertEquals("Gemini answer", answer.text());
+            assertEquals(1, calls.get());
+            assertEquals(java.util.List.of("gemini"), router.configuredProviders());
+        } finally {
+            server.stop(0);
+        }
     }
 
-    @Test void skipsProvidersWithNoConfiguredKey() {
+    @Test
+    void doesNotRetryAgainstAnotherModelApiWhenGeminiQuotaIsExhausted() throws Exception {
         AtomicInteger calls = new AtomicInteger();
-        GenerativeModelProvider disabled = new GenerativeModelProvider() {
-            public String name() { return "disabled"; }
-            public int priority() { return 10; }
-            public boolean isConfigured() { return false; }
-            public String modelName() { return "none"; }
-            public String answer(ModelPrompt prompt) { calls.incrementAndGet(); return "unexpected"; }
-        };
-        var router = new ModelProviderRouter(List.of(disabled));
+        String payload = """
+                {"error":{"message":"quota"}}
+                """;
+        HttpServer server = server(429, payload, calls);
+        server.start();
+        try {
+            ModelProviderRouter router = router(server, "test-key");
+
+            assertThrows(AiUnavailableException.class,
+                    () -> router.answer(new ModelPrompt("system", "user", 128), Duration.ofSeconds(2)));
+            assertEquals(1, calls.get());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void leavesLocalKnowledgeAsTheOnlyFallbackWhenNoGeminiKeyIsConfigured() {
+        GeminiModelService gemini = new GeminiModelService(new ObjectMapper(), "", "", "", "", "");
+        ModelProviderRouter router = new ModelProviderRouter(gemini);
 
         assertFalse(router.isConfigured());
+        assertTrue(router.configuredProviders().isEmpty());
+        assertEquals("local-knowledge-fallback", router.primaryProvider());
         assertThrows(AiUnavailableException.class, () -> router.answer(new ModelPrompt("system", "user", 128)));
-        assertEquals(0, calls.get());
     }
 
-    @Test void safetyRefusalStopsWithoutSendingPromptToAnotherProvider() {
-        AtomicInteger secondCalls = new AtomicInteger();
-        GenerativeModelProvider first = provider("gemini", 10, () -> {
-            throw new ModelRefusalException("safety refusal");
+    private ModelProviderRouter router(HttpServer server, String apiKey) {
+        String endpoint = "http://127.0.0.1:" + server.getAddress().getPort()
+                + "/v1beta/models/{model}:generateContent";
+        GeminiModelService gemini = new GeminiModelService(new ObjectMapper(), apiKey, "", "", endpoint, MODEL);
+        return new ModelProviderRouter(gemini);
+    }
+
+    private HttpServer server(int statusCode, String payload, AtomicInteger calls) throws Exception {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/v1beta/models/" + MODEL + ":generateContent", exchange -> {
+            calls.incrementAndGet();
+            byte[] response = payload.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+            exchange.sendResponseHeaders(statusCode, response.length);
+            try (var output = exchange.getResponseBody()) { output.write(response); }
         });
-        GenerativeModelProvider second = provider("groq", 20, () -> {
-            secondCalls.incrementAndGet();
-            return "must not be called";
-        });
-        var router = new ModelProviderRouter(List.of(first, second));
-
-        assertThrows(ModelRefusalException.class, () -> router.answer(new ModelPrompt("system", "user", 128)));
-        assertEquals(0, secondCalls.get());
+        return server;
     }
-
-    private GenerativeModelProvider provider(String name, int priority, Answer answer) {
-        return new GenerativeModelProvider() {
-            public String name() { return name; }
-            public int priority() { return priority; }
-            public boolean isConfigured() { return true; }
-            public String modelName() { return name + "-model"; }
-            public String answer(ModelPrompt prompt) { return answer.get(); }
-        };
-    }
-
-    @FunctionalInterface private interface Answer { String get(); }
 }

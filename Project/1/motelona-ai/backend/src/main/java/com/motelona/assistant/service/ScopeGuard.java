@@ -14,9 +14,9 @@ public class ScopeGuard {
             "mongodb", "mongo db", "database", "co so du lieu", "javascript", "html", "css", "python",
             "frontend", "backend", "full stack", "ai assistant", "tro ly", "ky nang", "skills",
             "hoc van", "education", "experience", "kinh nghiem", "ho so", "profile", "cv", "resume",
-            "lien he", "contact", "api", "deploy", "cai dat", "cau hinh", "mo hinh ai", "model ai",
-            "groq", "openrouter", "model provider", "llm", "readme", "tai lieu", "document", "class",
-            "controller", "service", "gpt oss");
+            "lien he", "contact", "api", "api 1", "api 2", "gemini api", "api key", "khoa api",
+            "deploy", "cai dat", "cau hinh", "mo hinh ai", "model ai", "model provider", "llm",
+            "readme", "tai lieu", "document", "class", "controller", "service");
     private static final IntentClassifier INTENTS = new IntentClassifier();
 
     public boolean allows(String question, String conversationHistory, boolean explicitWebSearch) {

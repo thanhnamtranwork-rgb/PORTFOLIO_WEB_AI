@@ -17,19 +17,19 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 @Component
 public class ApiSecurityHeadersFilter extends OncePerRequestFilter {
-    private static final long MAX_DECLARED_API_BODY_BYTES = 64L * 1024L;
+    private static final long MAX_DECLARED_API_BODY_BYTES = 256L * 1024L;
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         if (request.getRequestURI().startsWith(request.getContextPath() + "/api/")) {
             if (request.getContentLengthLong() > MAX_DECLARED_API_BODY_BYTES) {
-                response.sendError(HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE, "API request body exceeds 64 KB.");
+                response.sendError(HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE, "API request body exceeds 256 KB.");
                 return;
             }
             if (request.getContentLengthLong() < 0) {
                 byte[] body = request.getInputStream().readNBytes((int) MAX_DECLARED_API_BODY_BYTES + 1);
                 if (body.length > MAX_DECLARED_API_BODY_BYTES) {
-                    response.sendError(HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE, "API request body exceeds 64 KB.");
+                    response.sendError(HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE, "API request body exceeds 256 KB.");
                     return;
                 }
                 request = new CachedBodyRequest(request, body);

@@ -4,6 +4,7 @@ import com.motelona.assistant.dto.ContactMessageRequest;
 import com.motelona.assistant.service.PortfolioService;
 import com.motelona.assistant.service.RateLimitService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import java.util.Map;
 import java.time.Duration;
 import org.springframework.http.ResponseEntity;
@@ -31,7 +32,7 @@ public class PortfolioController {
     public Map<String, Object> publicPortfolio() { return portfolio.publicPortfolio(); }
 
     @PostMapping("/contact")
-    public ResponseEntity<Map<String, Object>> saveContact(@RequestBody ContactMessageRequest request, HttpServletRequest http) {
+    public ResponseEntity<Map<String, Object>> saveContact(@Valid @RequestBody ContactMessageRequest request, HttpServletRequest http) {
         rateLimit.check("portfolio-contact-minute", http.getRemoteAddr(), 4, Duration.ofMinutes(15));
         if (request == null) throw new IllegalArgumentException("Request body is required.");
         if (request.honeypot() != null && !request.honeypot().isBlank()) return ResponseEntity.ok(Map.of("received", true));

@@ -10,6 +10,7 @@ import java.util.Map;
 import java.time.Instant;
 import java.time.Duration;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import com.motelona.assistant.service.RateLimitService;
 
 @RestController
@@ -26,7 +27,7 @@ public class MemoryController {
     public Map<String,Object> listMemories(@RequestParam String sessionId, HttpServletRequest http){rateLimit.check("memory-read", http.getRemoteAddr(), 30, Duration.ofMinutes(1));List<MemoryItem> items=memoryService.list(validateSession(sessionId));return Map.of("items",items,"count",items.size());}
 
     @PostMapping("/memories")
-    public Map<String,Object> saveMemory(@RequestBody MemoryRequest request, HttpServletRequest http){rateLimit.check("memory-write", http.getRemoteAddr(), 10, Duration.ofMinutes(1));
+    public Map<String,Object> saveMemory(@Valid @RequestBody MemoryRequest request, HttpServletRequest http){rateLimit.check("memory-write", http.getRemoteAddr(), 10, Duration.ofMinutes(1));
         if (request == null) throw new IllegalArgumentException("Request body is required.");
         if(!Boolean.TRUE.equals(request.consent()))throw new IllegalArgumentException("Explicit user consent is required to save a long-term memory.");
         MemoryItem item=memoryService.saveExplicitly(validateSession(request.sessionId()),request.content()); return Map.of("saved",true,"item",item);

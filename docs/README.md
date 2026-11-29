@@ -7,9 +7,11 @@ Nếu bạn mới mở dự án, hãy đọc theo thứ tự này. Không cần 
 1. [MongoDB: dữ liệu được lưu ra sao](mongodb-data-guide.md) — xem dữ liệu đi từ trình duyệt vào database và ngược lại. Đây là tài liệu nên đọc đầu tiên nếu bạn đang thắc mắc về lưu trữ.
 2. [Sơ đồ thư mục](project-map.md) — tìm HTML, JavaScript, Java và cấu hình.
 3. [Cài đặt và chạy](setup-and-run.md) — mở website, backend và MongoDB trên Windows.
-4. [Kiến trúc trợ lý AI](ai-architecture.md) — theo dõi một câu hỏi từ lúc gửi đến lúc nhận câu trả lời.
-5. [Tổng hợp video AI](Motelona_AI_video_review.docx) — các lớp xây agent trong video và hướng áp dụng sơ bộ cho MoteLona.
-6. [Kế hoạch nâng cấp AI](ai-upgrade-plan.md) — phạm vi thay đổi, tiêu chí hoàn thành và thứ tự triển khai.
+4. [Kiến trúc trợ lý AI](ai-architecture.md) — theo dõi một câu hỏi từ lúc gửi đến lúc nhận câu trả lời và xem các endpoint.
+5. [Báo cáo đồ án Java MoteLona](Bao_cao_do_an_Java_MoteLona.docx) — báo cáo học phần về kiến trúc, triển khai, MongoDB và kiểm thử.
+6. [Nhật ký hoàn thiện](NHẬT_KÝ_HOÀN_THIỆN.md) — phạm vi rà soát, kết quả kiểm tra và các giới hạn đã biết.
+7. [Tổng hợp video AI](Motelona_AI_video_review.docx) — các lớp xây agent trong video và hướng áp dụng sơ bộ cho MoteLona.
+8. [Kế hoạch nâng cấp AI](ai-upgrade-plan.md) — phạm vi thay đổi, tiêu chí hoàn thành và thứ tự triển khai.
 
 ## Bản đồ hoạt động
 
@@ -20,7 +22,7 @@ flowchart LR
   Widget[Widget MoteLona]
   API[Backend Java Spring Boot]
   Mongo[(MongoDB)]
-  Models[Gemini Groq OpenRouter]
+  Models[Gemini API 1 · keys 1/2 + API 2 · key 3]
 
   Browser --> Page
   Browser --> Widget

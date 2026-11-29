@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,6 +40,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> malformedBody(HttpMessageNotReadableException ex) {
         return ResponseEntity.badRequest().body(ApiError.of("INVALID_JSON", "The request body is not valid JSON or does not match the expected structure."));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiError> invalidBody(MethodArgumentNotValidException ex) {
+        return ResponseEntity.badRequest().body(ApiError.of("INVALID_REQUEST", "The request body contains invalid or oversized fields."));
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)

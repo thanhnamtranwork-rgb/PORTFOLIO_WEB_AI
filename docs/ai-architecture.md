@@ -7,7 +7,10 @@ Xem [hướng dẫn chạy](setup-and-run.md), [sơ đồ thư mục](project-ma
 ~~~mermaid
 flowchart LR
     U[Người dùng] --> FE[motelona.js trong trình duyệt]
-    FE -->|POST /api/ai/chat hoặc /explain| API[AiController]
+    FE -->|POST /api/v1/chat| V1[ChatV1Controller]
+    FE -->|POST /api/ai/explain| API[AiController]
+    V1 --> ORCH
+    API --> ORCH
     API --> ORCH[AiChatService]
     ORCH --> PAGE[Ngữ cảnh trang gửi từ browser]
     ORCH --> DB[PortfolioService / MongoDB]
@@ -21,15 +24,16 @@ flowchart LR
     FASTCHECK -->|Bật Tìm web| WEB[WebResearchService]
     WEB --> DDG[DuckDuckGo HTML + trang công khai]
     DDG --> ROUTER
-    ROUTER -->|1| GEM[GeminiModelService]
-    GEM -->|Lỗi/quota| GROQ[GroqModelService]
-    GROQ -->|Lỗi/quota| OR[OpenRouterModelService]
-    OR -->|Tất cả lỗi| LOCAL[LocalAiEngine + Glossary]
-    ROUTER -->|Safety refusal: dừng| REFUSE[Không chuyển provider]
+    ROUTER -->|API 1| GEM[Gemini API 1 · key 1 → key 2]
+    GEM -->|API 1 trả lời| PRES[Gemini API 2 · key 3]
+    PRES -->|Trình bày hợp lệ| OUT[ChatResponse + nguồn nếu có]
+    PRES -->|Lỗi / timeout / không hợp lệ| KEEP[Giữ câu API 1]
+    KEEP --> OUT
+    GEM -->|API 1 lỗi| LOCAL[LocalAiEngine + Glossary]
+    ROUTER -->|Safety refusal: dừng| REFUSE[Không gọi API 2]
     LOCAL --> NLP[Intent + TF-IDF/cosine + luật]
     ORCH --> MEMORY[Memory/history theo consent]
     MEMORY --> DB
-    ROUTER --> OUT[ChatResponse + nguồn nếu có]
     BLOCK --> OUT
     FAST --> OUT
     REFUSE --> OUT
@@ -40,50 +44,52 @@ flowchart LR
     FE --> UI[Hiển thị câu trả lời, điều hướng/tô sáng]
 ~~~
 
-Với câu hỏi nội dung thông thường, backend kiểm tra phạm vi trước; sau khi được phép mới tìm trong dữ liệu Portfolio, context trang và file dự án được allow-list. FAQ về hồ sơ, kỹ năng, dự án, học vấn, kinh nghiệm, liên hệ và thuật ngữ sẽ được trả lời cục bộ nếu có bằng chứng đủ phù hợp; nếu không, câu hỏi đi tiếp tới model provider. Bật Tìm web sẽ bỏ qua nhánh trả lời nhanh để xử lý nguồn công khai theo yêu cầu. Kết quả tìm thấy tình cờ không thể tự mở khóa câu ngoài chủ đề. Lời chào, yêu cầu ghi/xóa memory và navigation tường minh có thể được xử lý riêng. Thông tin cá nhân/dự án luôn phải dựa trên evidence được gửi vào prompt.
+Với câu hỏi nội dung thông thường, backend kiểm tra phạm vi trước; sau khi được phép mới tìm trong dữ liệu Portfolio, context trang và file dự án được allow-list. FAQ về hồ sơ, kỹ năng, dự án, học vấn, kinh nghiệm, liên hệ và thuật ngữ sẽ được trả lời cục bộ nếu có bằng chứng đủ phù hợp; nếu không, câu hỏi đi tiếp tới Gemini API 1. Bật Tìm web sẽ bỏ qua nhánh trả lời nhanh để xử lý nguồn công khai theo yêu cầu. Kết quả tìm thấy tình cờ không thể tự mở khóa câu ngoài chủ đề. Lời chào, yêu cầu ghi/xóa memory và navigation tường minh có thể được xử lý riêng. Thông tin cá nhân/dự án luôn phải dựa trên evidence được gửi vào prompt.
 
 ### Các lớp chính
 
 | Lớp | Vai trò |
 |---|---|
 | <code>AiController</code> | REST endpoint, request/response và rate limit. |
-| <code>AiChatService</code> | Điều phối nghiệp vụ chat: tìm context, web tùy chọn, consent, chọn provider và archive history. |
+| <code>AiChatService</code> | Điều phối nghiệp vụ chat: tìm context, web tùy chọn, consent, API 1/API 2 và lịch sử. |
 | <code>ScopeGuard</code> | Chặn prompt ngoài phạm vi website/dự án trước khi gửi ra dịch vụ model; cho phép nếu người dùng chủ động bật tìm web. |
-| <code>ModelPromptBuilder</code> | Tạo cùng một prompt có giới hạn cho mọi provider. |
-| <code>ModelProviderRouter</code> | Thử lần lượt Gemini, Groq, OpenRouter trong ngân sách tổng 12 giây; mỗi provider chỉ thử một lần và mỗi lượt tối đa 7 giây. Khi hết ngân sách hoặc provider lỗi thì quay về local fallback. Không chuyển một safety refusal sang provider khác. |
+| <code>ModelPromptBuilder</code> | Tạo prompt có giới hạn cho Gemini API 1 và prompt dữ liệu riêng cho API 2. |
+| <code>ModelProviderRouter</code> | Điều phối API 1 trong ngân sách cấu hình tối đa 12 giây; mỗi lần gọi provider bị giới hạn tối đa 7 giây. Key 1 được thử trước, key 2 dùng khi key 1 trả HTTP 401, 403 hoặc 429. API 1 lỗi sẽ quay về local fallback; safety refusal không được chuyển tiếp. |
 | <code>PortfolioService</code> | Truy vấn Portfolio/knowledge documents trong MongoDB, thêm số lượng bản ghi công khai vào AI context, lưu contact và lịch sử chat đã được cho phép. |
 | <code>LocalSearchService</code> | Tìm passage liên quan trong text website/Portfolio. |
 | <code>ProjectFileSearchService</code> | Tìm tài liệu/source nằm trong allow-list, có giới hạn file và cache. |
 | <code>WebResearchService</code> | Dùng provider tìm kiếm và đọc trang công khai khi được yêu cầu. |
-| <code>GeminiModelService</code> | Gửi evidence và câu hỏi đến Gemini generateContent. |
-| <code>GroqModelService</code>, <code>OpenRouterModelService</code> | Provider dự phòng dùng giao thức chat completions tương thích OpenAI; chỉ chạy khi có key tương ứng. |
+| <code>GeminiModelService</code> | Gọi Gemini generateContent bằng key 1/2 cho API 1 và chỉ key 3 cho API 2. |
+| <code>AnswerPresentationService</code> | Gọi API 2, kiểm tra đầu ra có giữ nguyên dữ kiện và trả câu API 1 nếu lỗi. |
+| <code>ModelAnswerPresentationProvider</code> | Gửi câu API 1 tới Gemini API 2 bằng key 3; không có công cụ tìm web hoặc điều hướng. |
 | <code>LocalAiEngine</code> | Trả lời cục bộ bằng greeting, FAQ, glossary, intent và passage đã truy xuất; chỉ dùng fast path khi có bằng chứng phù hợp. |
 | <code>MemoryService</code> | CRUD memory gắn với session, chỉ lưu khi có yêu cầu và consent. |
 | <code>ActionRouter</code> | Nhận yêu cầu điều hướng rõ ràng và ánh xạ sang section/page cố định. |
 
 ## 2. Model thực tế
 
-- Provider chính là Gemini qua HTTPS; mặc định model là <code>gemini-3.8-flash</code>. Có thể cấu hình <code>GEMINI_MODEL</code> và <code>GEMINI_API_ENDPOINT</code>.
-- Provider dự phòng theo thứ tự: Groq, rồi OpenRouter. Đặt <code>GROQ_API_KEY</code> / <code>OPENROUTER_API_KEY</code> mới bật từng provider; <code>OPENROUTER_MODEL=openrouter/free</code> dùng bộ định tuyến các model miễn phí và chất lượng/model có thể thay đổi.
-- Khóa chỉ nằm ở backend: <code>GEMINI_API_KEY</code>, <code>GROQ_API_KEY</code>, <code>OPENROUTER_API_KEY</code>. Không luân phiên nhiều key trong cùng một dịch vụ để lách quota.
-- <code>ModelPromptBuilder</code> đóng gói system instruction, câu hỏi mới nhất và evidence có giới hạn chiều dài. Gemini dùng <code>generateContent</code>; Groq/OpenRouter dùng chat completions tương thích OpenAI.
+- MoteLona dùng Google Gemini Developer API qua HTTPS với model <code>gemini-3.8-flash</code>. Model và endpoint được ghim trong backend.
+- API 1 tạo câu trả lời bằng <code>GEMINI_API_KEY_1</code>; nếu Google trả HTTP 401, 403 hoặc 429, API 1 thử <code>GEMINI_API_KEY_2</code>.
+- API 2 chỉ dùng <code>GEMINI_API_KEY_3</code> để diễn đạt và trình bày câu API 1. API 2 không tìm web hoặc thực hiện điều hướng. Nếu key 3 chưa cấu hình, bị timeout, lỗi hoặc đầu ra không qua kiểm tra, backend giữ nguyên câu API 1.
+- Tất cả key chỉ nằm ở backend, không đưa vào JavaScript. Ba key trong cùng Google project chia sẻ quota của project; dùng key khác nhau không tự tạo thêm quota.
+- <code>ModelPromptBuilder</code> tạo prompt có giới hạn cho câu hỏi và evidence. API 2 nhận câu API 1 như dữ liệu không đáng tin cậy và chỉ được giữ nguyên ý, dữ kiện và trích dẫn.
 - Câu hỏi FAQ có bằng chứng phù hợp được trả lời bằng nguồn Portfolio/tài liệu cục bộ trước khi gọi hosted model. Những câu hỏi cần tổng hợp sẽ tiếp tục sang model; bật Tìm web vẫn giữ nguyên hành vi tra cứu và trích dẫn nguồn.
-- Router dành tối đa 12 giây cho toàn bộ chuỗi model; mỗi provider được cấp tối đa 7 giây hoặc phần ngân sách còn lại, tùy giá trị nào thấp hơn. Giao diện cập nhật trạng thái chờ sau 3,5 và 9 giây, rồi dừng chat thường sau 25 giây hoặc lượt bật tìm web sau 100 giây.
+- Router đặt ngân sách tối đa 12 giây cho API 1, nhưng lần thử provider hiện được giới hạn 7 giây; việc chuyển từ key 1 sang key 2 nằm trong giới hạn đó. API 2 có timeout mặc định 6 giây. Giao diện hủy request chat sau 25 giây hoặc request bật tìm web sau 100 giây; đây là giới hạn phía trình duyệt, không phải cam kết thời gian phản hồi của dịch vụ.
 - Đầu ra mặc định tối đa 384 token; câu hỏi dài dùng tối đa 768 token; liệt kê dự án, giải thích văn bản được chọn và câu hỏi có nguồn web dùng tối đa 1.024 token. System prompt yêu cầu đặt đáp án trước, giữ phản hồi gọn và chỉ hỏi một câu làm rõ khi cần.
-- Khi API trả lỗi, hết quota, timeout hoặc model chưa được cấp quyền, router thử provider kế tiếp trong cùng ngân sách. Nếu hết ngân sách hoặc mọi provider lỗi, <code>LocalAiEngine</code> tra cứu cục bộ. Safety refusal không được chuyển sang provider khác.
-- Ngoài FAQ Portfolio, <code>LocalAiEngine</code> trả lời cục bộ về cách dùng MoteLona, cách xử lý/lưu dữ liệu chat và hành vi khi provider lỗi hoặc hết hạn mức. Widget hiển thị ba câu hỏi gợi ý tương ứng khi mở chat; các câu gợi ý được ẩn sau khi người dùng bắt đầu chat.
+- Khi API 1 trả HTTP 401, 403 hoặc 429, backend thử key 2 trong ngân sách còn lại. Nếu API 1 không thành công, <code>LocalAiEngine</code> tra cứu cục bộ khi có dữ liệu phù hợp. API 2 chỉ chạy sau khi có câu API 1; mọi lỗi ở API 2 đều trả câu API 1 ban đầu.
+- Ngoài FAQ Portfolio, <code>LocalAiEngine</code> trả lời cục bộ về cách dùng MoteLona, cách lưu dữ liệu chat và hành vi khi API 1 hoặc API 2 gặp lỗi. Widget hiển thị ba câu hỏi gợi ý khi mở chat; các câu gợi ý được ẩn sau khi người dùng bắt đầu chat.
 - Không có local LLM, Ollama, file model, inference server, training/fine-tuning, embedding model hoặc vector database trong workspace.
-- Không có API key nào thì chạy local fallback: quy tắc, từ điển song ngữ và truy xuất text. Fallback không tạo văn bản tổng quát như LLM.
-- Hạn mức miễn phí và model khả dụng do từng nhà cung cấp quyết định, có thể đổi; OpenRouter <code>openrouter/free</code> có giới hạn thấp và lựa chọn model thay đổi. Không xem chuỗi dự phòng là đảm bảo uptime.
-- Các provider đều nhận câu hỏi và evidence liên quan khi đến lượt được gọi. Kiểm tra chính sách lưu/training của từng tài khoản trước khi gửi nội dung riêng tư; không nhập secret vào chat.
+- Không có key API 1 thì chạy local fallback: quy tắc, từ điển song ngữ và truy xuất text. Không có key 3 thì câu API 1 vẫn được trả về nhưng không qua bước trình bày. Fallback cục bộ không tạo văn bản tổng quát như LLM.
+- Hạn mức Free và quyền dùng Gemini phụ thuộc project/model, có thể thay đổi. Hai key API 1 trong cùng project chia sẻ quota; API 2 tạo thêm một lượt gọi dùng key 3.
+- API 1 nhận câu hỏi và evidence liên quan; API 2 nhận câu trả lời API 1 cùng nguồn liên quan để trình bày. Google có thể dùng nội dung Free tier để cải thiện sản phẩm; không nhập secret hoặc dữ liệu nhạy cảm vào chat.
 
-### Free tier và kỳ vọng chất lượng (kiểm tra 24/11/2026)
+### Free tier và kỳ vọng chất lượng
 
-- **Gemini:** giới hạn được áp dụng theo project và model, theo RPM/TPM/RPD; vượt ngưỡng trả lỗi giới hạn. Google khuyến nghị giảm context hoặc độ dài đầu ra để giảm yêu cầu tốn tài nguyên. Hạn mức thực tế xem trong AI Studio; model cụ thể phải được bật cho API key trước khi chạy.
-- **Groq:** giới hạn gồm RPM/RPD/TPM/TPD và có thể có giới hạn input/output riêng; quota chính xác phụ thuộc model và tổ chức, xem trong Groq Console. Vượt ngưỡng trả HTTP 429. Không suy ra quota Free từ bảng Developer.
-- **OpenRouter:** bộ chọn <code>openrouter/free</code> định tuyến tới model miễn phí đang phù hợp. Trang chính thức hiện ghi biến thể miễn phí có giới hạn 20 request/phút và 50 request/ngày (mức này có thể đổi); yêu cầu lỗi vẫn có thể tính vào hạn mức theo ngày. Model, chất lượng và độ trễ có thể thay đổi.
-- **Chất lượng:** “miễn phí” không tự động có nghĩa là trả lời kém, nhưng model dự phòng có thể khác Gemini về tiếng Việt, lập luận, giới hạn context, tốc độ và mức ổn định. Nên thử với các câu hỏi thật của portfolio trước khi công bố rộng. Nếu cả provider hosted đều lỗi/hết quota, ứng dụng dùng tìm kiếm cục bộ có sẵn; phần đó không có năng lực sinh văn bản tổng quát như LLM.
-- Nguồn chính thức đã kiểm tra: [Gemini rate limits](https://ai.google.dev/gemini-api/docs/rate-limits), [Groq rate limits](https://console.groq.com/docs/rate-limits), [OpenRouter free models](https://openrouter.ai/collections/free-models). Xem hạn mức trực tiếp trong tài khoản trước khi vận hành vì mức Free có thể đổi.
+- API 1 và API 2 dùng cùng một model Gemini, nhưng mỗi bước có key riêng theo cấu hình.
+- Google tính quota theo project/model. Nếu key 1 và key 2 thuộc cùng một project, chúng chia sẻ quota; key 2 giúp dự phòng khi API 1 nhận lỗi xác thực hoặc giới hạn, không làm tăng quota của project.
+- API 2 dùng key 3 và tạo thêm một lượt gọi sau câu trả lời API 1. Nếu API 2 lỗi, timeout hoặc không qua kiểm tra, người dùng vẫn nhận câu trả lời API 1.
+- Hạn mức Free, model được cấp quyền và khả năng truy cập có thể thay đổi theo project/tài khoản. Kiểm tra AI Studio trước khi vận hành; không xem nhiều key cùng project là bảo đảm quota hoặc uptime.
+- Google có thể dùng nội dung Free tier để cải thiện sản phẩm. Tránh gửi mật khẩu, API key và dữ liệu cá nhân nhạy cảm.
 
 ### Tìm và xếp hạng bằng chứng
 
@@ -105,6 +111,7 @@ Với câu hỏi nội dung thông thường, backend kiểm tra phạm vi trư�
 | Method | Đường dẫn | Mục đích |
 |---|---|---|
 | GET | <code>/api/ai/health</code> | Trạng thái app, model/key và tìm web; có key không đồng nghĩa key đã được model chấp nhận. |
+| POST | <code>/api/v1/chat</code> | Hợp đồng chat có version mà widget hiện tại sử dụng. |
 | POST | <code>/api/ai/chat</code> | Hỏi đáp theo page context, session và consent. |
 | POST | <code>/api/ai/explain</code> | Giải thích văn bản được chọn. |
 | POST | <code>/api/ai/search</code> | Tìm trong website context được gửi lên. |
