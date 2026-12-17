@@ -30,27 +30,22 @@ public class AiController {
 
     @GetMapping("/health")
     public Map<String, Object> health() {
-        boolean modelConfigured = aiChatService.isAiConfigured();
-        String presentationProvider = aiChatService.presentationProvider();
-        if (presentationProvider == null || presentationProvider.isBlank()) presentationProvider = "not-configured";
+        boolean apiKeyConfigured = aiChatService.isAiConfigured();
         return Map.ofEntries(
                 Map.entry("backend", "up"),
                 Map.entry("model", aiChatService.modelName()),
                 Map.entry("provider", aiChatService.activeProvider()),
                 Map.entry("engine", "gemini-developer-api"),
-                Map.entry("engineVersion", "Gemini API 1 answer generation + Gemini API 2 presentation + local fallback"),
+                Map.entry("engineVersion", "Gemini 4 Hydrogen + local knowledge fallback"),
                 Map.entry("apiKeyRequired", false),
-                Map.entry("apiKeyConfigured", modelConfigured),
-                Map.entry("modelConfigured", modelConfigured),
+                Map.entry("apiKeyConfigured", apiKeyConfigured),
+                Map.entry("modelConfigured", true),
                 Map.entry("configuredProviders", aiChatService.configuredProviders()),
-                Map.entry("answerApiConfigured", modelConfigured),
-                Map.entry("presentationApiConfigured", aiChatService.isPresentationConfigured()),
-                Map.entry("presentationProvider", presentationProvider),
                 Map.entry("chatReady", aiChatService.isChatReady()),
                 Map.entry("fallbackEnabled", true),
-                Map.entry("message", modelConfigured
-                        ? "Gemini API 1 is configured. It tries key 1, then key 2 on authentication or quota errors. API 2 uses key 3 when available; its failure preserves the API 1 answer."
-                        : "Gemini API 1 keys are not configured. Portfolio answers remain available through the local knowledge fallback."),
+                Map.entry("message", apiKeyConfigured
+                        ? "Gemini 4 Hydrogen is configured for one request per answer; local knowledge fallback is available."
+                        : "Gemini API key is not configured. Portfolio answers remain available through the local knowledge fallback."),
                 Map.entry("internetSearchEnabled", aiChatService.isInternetSearchEnabled()),
                 Map.entry("internetSearchProvider", aiChatService.webSearchProvider()));
     }

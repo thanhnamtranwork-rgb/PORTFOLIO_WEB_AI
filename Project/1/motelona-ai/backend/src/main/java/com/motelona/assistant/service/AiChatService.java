@@ -30,15 +30,12 @@ public class AiChatService {
     private final PortfolioService portfolioService;
     private final ProjectFileSearchService projectFiles;
     private final WebResearchService webResearch;
-    private final AnswerPresentationService presentation;
-
     @Autowired
     public AiChatService(ModelProviderRouter modelRouter, ModelPromptBuilder promptBuilder, ScopeGuard scopeGuard,
                         LocalAiEngine localFallback,
                         MemoryService memories,
                         ActionRouter actionRouter, LocalSearchService localSearch, PortfolioService portfolioService,
-                        ProjectFileSearchService projectFiles, WebResearchService webResearch,
-                        AnswerPresentationService presentation) {
+                        ProjectFileSearchService projectFiles, WebResearchService webResearch) {
         this.modelRouter = modelRouter;
         this.promptBuilder = promptBuilder;
         this.scopeGuard = scopeGuard;
@@ -49,16 +46,6 @@ public class AiChatService {
         this.portfolioService = portfolioService;
         this.projectFiles = projectFiles;
         this.webResearch = webResearch;
-        this.presentation = presentation;
-    }
-
-    /** Compatibility constructor for focused unit tests that do not exercise API 2. */
-    public AiChatService(ModelProviderRouter modelRouter, ModelPromptBuilder promptBuilder, ScopeGuard scopeGuard,
-                        LocalAiEngine localFallback, MemoryService memories, ActionRouter actionRouter,
-                        LocalSearchService localSearch, PortfolioService portfolioService,
-                        ProjectFileSearchService projectFiles, WebResearchService webResearch) {
-        this(modelRouter, promptBuilder, scopeGuard, localFallback, memories, actionRouter, localSearch,
-                portfolioService, projectFiles, webResearch, null);
     }
 
     public ChatResponse chat(ChatRequest request) {
@@ -114,18 +101,23 @@ public class AiChatService {
             return result;
         }
 
-        String history = conversationContext(sessionId, historyEnabled, request.history());
+        boolean projectDocumentQuestion = isProjectDocumentQuestion(aiQuestion);
+        String history = projectDocumentQuestion ? "" : conversationContext(sessionId, historyEnabled, request.history());
         if (!scopeGuard.allows(aiQuestion, history, webSearchRequested)) {
             ChatResponse result = new ChatResponse(scopeGuard.redirectMessage(language), null, false, "scope-guard", List.of());
             saveConversation(sessionId, historyEnabled, message, result.message(), result.source());
             return result;
         }
 
-        String context = portfolioAwareContext(currentPageContext(request.currentRoute(), request.currentPageTitle(), request.websiteContext()));
-        String memoryContext = memoryEnabled ? String.join("\n", memories.memoryText(sessionId, true)) : "";
         boolean projectInventory = isProjectInventoryQuestion(aiQuestion);
-        List<String> fileMatches = projectFiles.search(aiQuestion).stream().limit(5).toList();
-        if (!webSearchRequested) {
+        String browserContext = projectDocumentQuestion ? ""
+                : currentPageContext(request.currentRoute(), request.currentPageTitle(), request.websiteContext());
+        String context = projectDocumentQuestion ? ""
+                : projectInventory ? projectInventoryContext(browserContext) : portfolioAwareContext(browserContext);
+        String memoryContext = memoryEnabled && !projectInventory && !projectDocumentQuestion
+                ? String.join("\n", memories.memoryText(sessionId, true)) : "";
+        List<String> fileMatches = projectInventory ? List.of() : projectFiles.search(aiQuestion).stream().limit(5).toList();
+        if (!webSearchRequested && !projectDocumentQuestion) {
             String localContext = context;
             if (!fileMatches.isEmpty()) localContext += "\n\nPROJECT FILE EVIDENCE:\n" + String.join("\n", fileMatches);
             String quickAnswer = localFallback.quickAnswer(aiQuestion, language, localContext, memoryContext);
@@ -157,8 +149,12 @@ public class AiChatService {
             return new ChatResponse(refused, null, false, "provider-refusal", List.of());
         }
         String answer = trim(generated.text(), 9000);
+        if (generated.attemptedGemini() && !generated.aiPowered()) {
+            answer = projectDocumentQuestion
+                    ? projectDocumentFallback(language, generated.httpStatusCode(), fileMatches)
+                    : withFallbackNotice(answer, language, generated.httpStatusCode());
+        }
         ChatResponse result = new ChatResponse(answer, null, generated.aiPowered(), generated.source(), research.sources());
-        if (presentation != null) result = presentation.present(result, language);
         saveConversation(sessionId, historyEnabled, message, result.message(), generated.source());
         return result;
     }
@@ -170,7 +166,7 @@ public class AiChatService {
                 ? request.selectedText() : request.term(), 2000);
         if (selectedText.isBlank()) throw new IllegalArgumentException("Provide a term or selected text to explain.");
         String level = trim(request.level(), 30);
-        String context = portfolioAwareContext(currentPageContext(request.currentRoute(), request.currentPageTitle(), request.websiteContext()));
+        String context = trim(currentPageContext(request.currentRoute(), request.currentPageTitle(), request.websiteContext()), 8000);
         List<String> matches = localSearch.search(selectedText, context).stream()
                 .limit(12).map(LocalSearchService.Match::snippet).toList();
         List<String> fileMatches = projectFiles.search(selectedText);
@@ -194,14 +190,17 @@ public class AiChatService {
             } catch (AiUnavailableException ex) {
                 log.warn("All configured model providers failed for explain; using local knowledge fallback");
                 generated = new GeneratedAnswer(localFallback.explain(selectedText + offlineEvidence(fileMatches, research),
-                        level, language, context), false, "local-knowledge-fallback");
+                        level, language, context), false, "local-knowledge-fallback", ex.httpStatusCode(), true);
             }
         } else {
             generated = new GeneratedAnswer(localFallback.explain(selectedText + offlineEvidence(fileMatches, research),
                     level, language, context), false, "local-knowledge-fallback");
         }
-        ChatResponse result = new ChatResponse(trim(generated.text(), 6000), null, generated.aiPowered(), generated.source(), research.sources());
-        return presentation == null ? result : presentation.present(result, language);
+        String answer = trim(generated.text(), 6000);
+        if (generated.attemptedGemini() && !generated.aiPowered()) {
+            answer = withFallbackNotice(answer, language, generated.httpStatusCode());
+        }
+        return new ChatResponse(answer, null, generated.aiPowered(), generated.source(), research.sources());
     }
 
     public boolean isAiConfigured() { return modelRouter.isConfigured(); }
@@ -209,15 +208,15 @@ public class AiChatService {
     public String modelName() { return modelRouter.primaryModel(); }
     public String activeProvider() { return modelRouter.primaryProvider(); }
     public List<String> configuredProviders() { return modelRouter.configuredProviders(); }
-    public boolean isPresentationConfigured() { return presentation != null && presentation.isConfigured(); }
-    public String presentationProvider() { return presentation == null ? "not-configured" : presentation.providerName(); }
     public boolean isInternetSearchEnabled() { return webResearch.isInternetSearchEnabled(); }
     public String webSearchProvider() { return webResearch.providerDescription(); }
 
     private GeneratedAnswer generateAnswer(String question, String language, String pageContext, List<String> matches,
                                            List<String> fileMatches, String memoryContext, String history,
                                            WebResearchService.WebResearch research, String guidance) {
-        if (modelRouter.isConfigured()) {
+        Integer httpStatusCode = null;
+        boolean attemptedGemini = modelRouter.isConfigured();
+        if (attemptedGemini) {
             ModelPrompt prompt = promptBuilder.build(question, language, pageContext, matches, fileMatches,
                     memoryContext, history, research.summary(), research.sources(), guidance);
             try {
@@ -225,13 +224,57 @@ public class AiChatService {
                 return new GeneratedAnswer(result.text(), true, result.provider());
             } catch (AiUnavailableException ex) {
                 log.warn("All configured model providers failed for chat; using local knowledge fallback");
+                httpStatusCode = ex.httpStatusCode();
             }
         }
         String evidence = trim((pageContext == null ? "" : pageContext) + "\n\n"
                 + String.join("\n", matches == null ? List.of() : matches)
                 + offlineEvidence(fileMatches, research), 42000);
         return new GeneratedAnswer(localFallback.chat(question, language, evidence, memoryContext, history),
-                false, "local-knowledge-fallback");
+                false, "local-knowledge-fallback", httpStatusCode, attemptedGemini);
+    }
+
+    private String withFallbackNotice(String answer, String language, Integer status) {
+        String notice;
+        if ("vi".equals(language)) {
+            if (status != null && (status == 401 || status == 403)) {
+                notice = "Gemini từ chối yêu cầu (HTTP " + status + "). Đây là câu trả lời cục bộ; hãy kiểm tra quyền dùng Gemini 4 Hydrogen trong Google AI Studio.";
+            } else if (status != null && status == 429) {
+                notice = "Gemini đang giới hạn yêu cầu (HTTP 429). Đây là câu trả lời cục bộ; hệ thống không thử key khác.";
+            } else if (status != null) {
+                notice = "Gemini chưa xử lý được yêu cầu (HTTP " + status + "). Đây là câu trả lời cục bộ.";
+            } else {
+                notice = "Gemini tạm thời chưa phản hồi. Đây là câu trả lời cục bộ.";
+            }
+        } else if (status != null && (status == 401 || status == 403)) {
+            notice = "Gemini rejected the request (HTTP " + status + "). This is a local answer; check Gemini 4 Hydrogen access in Google AI Studio.";
+        } else if (status != null && status == 429) {
+            notice = "Gemini rate limited the request (HTTP 429). This is a local answer; no other key was tried.";
+        } else if (status != null) {
+            notice = "Gemini could not complete the request (HTTP " + status + "). This is a local answer.";
+        } else {
+            notice = "Gemini did not respond. This is a local answer.";
+        }
+        return notice + (answer == null || answer.isBlank() ? "" : "\n\n" + answer);
+    }
+
+    private String projectDocumentFallback(String language, Integer status, List<String> passages) {
+        String notice;
+        if ("vi".equals(language)) {
+            notice = status == null
+                    ? "Gemini chưa phản hồi. Phần dưới là đoạn tài liệu tìm được tại chỗ, chưa được AI tổng hợp."
+                    : "Gemini chưa xử lý được yêu cầu (HTTP " + status + "). Phần dưới là đoạn tài liệu tìm được tại chỗ, chưa được AI tổng hợp.";
+        } else {
+            notice = status == null
+                    ? "Gemini did not respond. The passages below were retrieved locally and have not been synthesized by AI."
+                    : "Gemini could not complete the request (HTTP " + status + "). The passages below were retrieved locally and have not been synthesized by AI.";
+        }
+        if (passages == null || passages.isEmpty()) {
+            return notice + ("vi".equals(language)
+                    ? "\n\nTìm kiếm cục bộ chưa tìm thấy đoạn phù hợp trong tài liệu dự án."
+                    : "\n\nLocal search did not find a relevant passage in the project documents.");
+        }
+        return notice + "\n\n" + String.join("\n\n", passages.stream().limit(5).toList());
     }
 
     private String offlineEvidence(List<String> fileMatches, WebResearchService.WebResearch research) {
@@ -261,9 +304,22 @@ public class AiChatService {
         return localSearch.search(query, portfolioAwareContext(websiteContext));
     }
 
+    private String projectInventoryContext(String browserContext) {
+        try {
+            String projects = portfolioService.publicProjectContext();
+            if (projects != null && !projects.isBlank()) return projects;
+        } catch (Exception ex) {
+            log.warn("Public project inventory unavailable; exceptionType={}", ex.getClass().getSimpleName());
+        }
+        return trim(browserContext, 8000);
+    }
+
     private String taskHint(String question, boolean useWebSearch) {
+        if (isProjectDocumentQuestion(question)) {
+            return "The user asks about project documentation. Use only the retrieved project-file passages as factual evidence. Answer the specific question and name the document only when useful. Do not include Portfolio profile/contact details, database credentials, local file paths, or unrelated data. If the passages do not answer the question, say what is missing instead of guessing.";
+        }
         if (isProjectInventoryQuestion(question)) {
-            return "The user is asking which projects appear on this Portfolio. Inspect the complete published project inventory, the page's Projects section, and relevant project files. List every distinct project supported by that evidence, with a one-sentence description when available. Do not count technologies, assistant features, or roadmap items as Portfolio projects. If no project evidence exists, say that clearly instead of guessing."
+            return "The user requests the complete published project inventory for this Portfolio. Use only the published project records and visible project cards. Give each project name and a short, natural description. Do not mention database names, collection names, file paths, token limits, or implementation notes as projects. Do not count technologies, assistant features, or roadmap items as projects. If no published project exists, say that clearly instead of guessing."
                     + (useWebSearch ? " The user also enabled web research; use it only if it adds useful, relevant information, and keep Portfolio project claims grounded in the page evidence." : "");
         }
         if (useWebSearch) {
@@ -274,10 +330,19 @@ public class AiChatService {
 
     private boolean isProjectInventoryQuestion(String question) {
         String normalized = TextVectorizer.normalize(question);
-        return List.of("du an nao", "nhung du an", "cac du an", "liet ke du an", "danh sach du an",
-                        "what projects", "which projects", "list projects", "show projects", "my projects",
+        return List.of("du an nao", "nhung du an", "cac du an", "liet ke du an", "liet ke cac du an",
+                        "danh sach du an", "danh sach cac du an", "what projects", "which projects", "list projects",
+                        "list the projects", "list all projects", "projects in this portfolio", "projects on this portfolio",
+                        "which projects are in this portfolio", "what projects are in this portfolio", "show projects", "my projects",
                         "featured projects", "project inventory", "what have i built", "what did i build",
                         "what have you built", "show my work")
+                .stream().anyMatch(normalized::contains);
+    }
+
+    private boolean isProjectDocumentQuestion(String question) {
+        String normalized = TextVectorizer.normalize(question);
+        return List.of("docx", "markdown", "readme", "document", "documents", "documentation",
+                        "tai lieu", "file huong dan", "huong dan chay", "project docs", "project files")
                 .stream().anyMatch(normalized::contains);
     }
 
@@ -405,7 +470,12 @@ public class AiChatService {
         return normalized.length() > max ? normalized.substring(0, max) : normalized;
     }
 
-    private record GeneratedAnswer(String text, boolean aiPowered, String source) { }
+    private record GeneratedAnswer(String text, boolean aiPowered, String source,
+                                   Integer httpStatusCode, boolean attemptedGemini) {
+        private GeneratedAnswer(String text, boolean aiPowered, String source) {
+            this(text, aiPowered, source, null, false);
+        }
+    }
 
     private String extractRememberRequest(String text) {
         String low = text.toLowerCase(Locale.ROOT).trim();

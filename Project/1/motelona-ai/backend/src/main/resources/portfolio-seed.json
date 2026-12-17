@@ -48,10 +48,38 @@
       "categoryNameVi": "Kỹ thuật",
       "displayOrder": 1,
       "skills": [
-        { "skillName": "Python", "skillNameVi": "Python", "proficiencyLevel": 80, "yearsOfExperience": null, "displayOrder": 1, "isVisible": true },
-        { "skillName": "JavaScript / HTML / CSS", "skillNameVi": "JavaScript / HTML / CSS", "proficiencyLevel": 80, "yearsOfExperience": null, "displayOrder": 2, "isVisible": true },
-        { "skillName": "Java", "skillNameVi": "Java", "proficiencyLevel": 70, "yearsOfExperience": null, "displayOrder": 3, "isVisible": true },
-        { "skillName": "MongoDB", "skillNameVi": "MongoDB", "proficiencyLevel": 70, "yearsOfExperience": null, "displayOrder": 4, "isVisible": true }
+        {
+          "skillName": "Python",
+          "skillNameVi": "Python",
+          "proficiencyLevel": 80,
+          "yearsOfExperience": null,
+          "displayOrder": 1,
+          "isVisible": true
+        },
+        {
+          "skillName": "JavaScript / HTML / CSS",
+          "skillNameVi": "JavaScript / HTML / CSS",
+          "proficiencyLevel": 80,
+          "yearsOfExperience": null,
+          "displayOrder": 2,
+          "isVisible": true
+        },
+        {
+          "skillName": "Java",
+          "skillNameVi": "Java",
+          "proficiencyLevel": 70,
+          "yearsOfExperience": null,
+          "displayOrder": 3,
+          "isVisible": true
+        },
+        {
+          "skillName": "MongoDB",
+          "skillNameVi": "MongoDB",
+          "proficiencyLevel": 70,
+          "yearsOfExperience": null,
+          "displayOrder": 4,
+          "isVisible": true
+        }
       ]
     },
     {
@@ -60,12 +88,54 @@
       "categoryNameVi": "Học tập & nghiên cứu",
       "displayOrder": 2,
       "skills": [
-        { "skillName": "Self-directed Learning", "skillNameVi": "Tự học chủ động", "proficiencyLevel": 78, "yearsOfExperience": null, "displayOrder": 1, "isVisible": true },
-        { "skillName": "Research & Information Literacy", "skillNameVi": "Tìm kiếm và đánh giá thông tin", "proficiencyLevel": 72, "yearsOfExperience": null, "displayOrder": 2, "isVisible": true },
-        { "skillName": "Critical Thinking & AI Verification", "skillNameVi": "Tư duy phản biện và kiểm chứng AI", "proficiencyLevel": 70, "yearsOfExperience": null, "displayOrder": 3, "isVisible": true },
-        { "skillName": "Idea Development", "skillNameVi": "Phát triển ý tưởng", "proficiencyLevel": 75, "yearsOfExperience": null, "displayOrder": 4, "isVisible": true },
-        { "skillName": "Problem Analysis", "skillNameVi": "Phân tích vấn đề", "proficiencyLevel": 72, "yearsOfExperience": null, "displayOrder": 5, "isVisible": true },
-        { "skillName": "Technical Presentation", "skillNameVi": "Thuyết trình và truyền đạt kỹ thuật", "proficiencyLevel": 68, "yearsOfExperience": null, "displayOrder": 6, "isVisible": true }
+        {
+          "skillName": "Self-directed Learning",
+          "skillNameVi": "Tự học chủ động",
+          "proficiencyLevel": 78,
+          "yearsOfExperience": null,
+          "displayOrder": 1,
+          "isVisible": true
+        },
+        {
+          "skillName": "Research & Information Literacy",
+          "skillNameVi": "Tìm kiếm và đánh giá thông tin",
+          "proficiencyLevel": 72,
+          "yearsOfExperience": null,
+          "displayOrder": 2,
+          "isVisible": true
+        },
+        {
+          "skillName": "Critical Thinking & AI Verification",
+          "skillNameVi": "Tư duy phản biện và kiểm chứng AI",
+          "proficiencyLevel": 70,
+          "yearsOfExperience": null,
+          "displayOrder": 3,
+          "isVisible": true
+        },
+        {
+          "skillName": "Idea Development",
+          "skillNameVi": "Phát triển ý tưởng",
+          "proficiencyLevel": 75,
+          "yearsOfExperience": null,
+          "displayOrder": 4,
+          "isVisible": true
+        },
+        {
+          "skillName": "Problem Analysis",
+          "skillNameVi": "Phân tích vấn đề",
+          "proficiencyLevel": 72,
+          "yearsOfExperience": null,
+          "displayOrder": 5,
+          "isVisible": true
+        },
+        {
+          "skillName": "Technical Presentation",
+          "skillNameVi": "Thuyết trình và truyền đạt kỹ thuật",
+          "proficiencyLevel": 68,
+          "yearsOfExperience": null,
+          "displayOrder": 6,
+          "isVisible": true
+        }
       ]
     },
     {
@@ -74,9 +144,30 @@
       "categoryNameVi": "Kỹ năng mềm",
       "displayOrder": 3,
       "skills": [
-        { "skillName": "Teamwork", "skillNameVi": "Làm việc nhóm", "proficiencyLevel": 90, "yearsOfExperience": null, "displayOrder": 1, "isVisible": true },
-        { "skillName": "Problem Solving", "skillNameVi": "Giải quyết vấn đề", "proficiencyLevel": 85, "yearsOfExperience": null, "displayOrder": 2, "isVisible": true },
-        { "skillName": "Time Management", "skillNameVi": "Quản lý thời gian", "proficiencyLevel": 80, "yearsOfExperience": null, "displayOrder": 3, "isVisible": true }
+        {
+          "skillName": "Teamwork",
+          "skillNameVi": "Làm việc nhóm",
+          "proficiencyLevel": 90,
+          "yearsOfExperience": null,
+          "displayOrder": 1,
+          "isVisible": true
+        },
+        {
+          "skillName": "Problem Solving",
+          "skillNameVi": "Giải quyết vấn đề",
+          "proficiencyLevel": 85,
+          "yearsOfExperience": null,
+          "displayOrder": 2,
+          "isVisible": true
+        },
+        {
+          "skillName": "Time Management",
+          "skillNameVi": "Quản lý thời gian",
+          "proficiencyLevel": 80,
+          "yearsOfExperience": null,
+          "displayOrder": 3,
+          "isVisible": true
+        }
       ]
     }
   ],
@@ -86,10 +177,10 @@
       "title": "MoteLona — AI Website Assistant",
       "titleVi": "MoteLona — Trợ lý AI cho website",
       "slug": "motelona-ai-website-assistant",
-      "shortDescription": "A bilingual Java and Spring Boot Portfolio assistant using Gemini API 1 with key 1 → key 2 fallback and Gemini API 2 with key 3 to present answers; API 2 failures keep API 1’s answer.",
-      "shortDescriptionVi": "Trợ lý Portfolio song ngữ dùng Gemini API 1 với khóa 1 → khóa 2 dự phòng và API 2 với khóa 3 để trình bày; nếu API 2 lỗi, ứng dụng giữ câu API 1.",
-      "fullDescription": "MoteLona is a bilingual assistant for this Portfolio website. It uses current page context, published Portfolio records from MongoDB, and passages from approved project files. Supported FAQs and evidence-backed Portfolio questions use local answers first, so routine requests avoid model calls. Questions needing synthesis go to Gemini API 1: key 1 is tried first, and key 2 is used if Google rejects key 1 or returns HTTP 401, 403, or 429. Gemini API 2 uses key 3 to rephrase and present API 1’s answer without adding facts. If API 2 is unconfigured, times out, returns an error, or fails validation, MoteLona returns the original API 1 answer. API keys stay on the Java backend. Google quota is shared by keys in the same Google project, and Google may use Free-tier content to improve its products. Public web research runs only when requested. The widget supports selected-text explanations, bilingual prompts, optional consent-based chat history and memory, and navigation between the Portfolio homepage and this project detail page with passage highlighting. Local retrieval uses intent rules, token normalization, TF-IDF, cosine similarity, and term overlap; it does not use neural embeddings or a vector database.",
-      "fullDescriptionVi": "MoteLona là trợ lý song ngữ dành cho website Portfolio này. Trợ lý dùng ngữ cảnh trang hiện tại, dữ liệu Portfolio công khai trong MongoDB và đoạn trích từ file dự án được cho phép. FAQ được hỗ trợ và câu hỏi Portfolio có đủ bằng chứng được xử lý cục bộ trước, giúp câu thường gặp không cần gọi model. Câu cần tổng hợp được gửi tới Gemini API 1: khóa 1 được thử trước, khóa 2 được dùng nếu Google từ chối khóa 1 hoặc trả HTTP 401, 403 hay 429. Gemini API 2 chỉ dùng khóa 3 để diễn đạt và trình bày câu API 1 mà không thêm dữ kiện. Nếu API 2 chưa cấu hình, timeout, lỗi hoặc không qua kiểm tra, MoteLona trả về nguyên câu API 1. Các khóa API chỉ nằm ở backend Java. Quota Google được chia sẻ theo Google project; Google có thể dùng nội dung Free để cải thiện sản phẩm. Tìm web công khai chỉ chạy khi người dùng yêu cầu. Widget hỗ trợ giải thích đoạn được chọn, gợi ý song ngữ, lịch sử chat và bộ nhớ tùy chọn theo sự đồng ý, cùng điều hướng giữa trang Portfolio chính và trang chi tiết MoteLona kèm tô sáng đoạn liên quan. Truy xuất cục bộ dùng luật nhận diện ý định, chuẩn hóa token, TF-IDF, cosine similarity và độ trùng từ; chưa dùng embedding mạng nơ-ron hoặc vector database.",
+      "shortDescription": "A bilingual Portfolio assistant for published records and project documents. For questions needing synthesis it makes one request to Gemini 4 Hydrogen and labels its local fallback if Gemini is unavailable.",
+      "shortDescriptionVi": "Trợ lý song ngữ cho Portfolio, trả lời từ dữ liệu công khai và tài liệu dự án. Câu cần tổng hợp chỉ gửi một request tới Gemini 4 Hydrogen; nếu Gemini không khả dụng, câu trả lời cục bộ sẽ được đánh dấu rõ.",
+      "fullDescription": "MoteLona is a bilingual assistant for this Portfolio website. It uses the current page, published Portfolio records, and relevant passages from allow-listed Markdown and Word documents. Greetings and questions with a clear local answer do not need a model request. For synthesis, the backend makes one request to Google Gemini Developer API using the configured backend key and the fixed gemini-4-hydrogen model. If Gemini returns an HTTP error or is unavailable, MoteLona reports the safe status and uses a labeled local fallback; it does not try another key or model. API keys stay on the Java backend. Public web research runs only when requested. Visitors can ask about the profile and projects, select text for an explanation, and navigate to supported sections. Chat history and memory are stored only with user consent. Local document retrieval uses TF-IDF, cosine similarity, and term matching rather than neural embeddings or a vector database.",
+      "fullDescriptionVi": "MoteLona là trợ lý song ngữ cho website Portfolio. Trợ lý dùng nội dung trang hiện tại, dữ liệu Portfolio đã công khai và đoạn phù hợp trong các tệp Markdown/Word được cho phép. Lời chào và câu hỏi có câu trả lời cục bộ rõ ràng không cần gọi model. Với câu cần tổng hợp, backend gửi một request tới Google Gemini Developer API bằng key đã cấu hình ở backend và model cố định gemini-4-hydrogen. Nếu Gemini trả lỗi HTTP hoặc không khả dụng, MoteLona nêu trạng thái an toàn và dùng câu trả lời cục bộ có ghi nguồn; hệ thống không thử key hay model khác. API key chỉ nằm ở backend Java. Tìm web chỉ chạy khi người dùng yêu cầu. Khách truy cập có thể hỏi về hồ sơ và dự án, chọn đoạn văn để nhờ giải thích hoặc mở các mục được hỗ trợ. Lịch sử chat và bộ nhớ chỉ được lưu khi người dùng đồng ý. Tìm tài liệu cục bộ dùng TF-IDF, cosine similarity và so khớp từ, không dùng embedding mạng nơ-ron hay vector database.",
       "thumbnailUrl": "./assets/images/narrow-ai.jpg",
       "demoUrl": "./Project/1/motelona.html",
       "sourceCodeUrl": "",
@@ -101,12 +192,30 @@
       "displayOrder": 1,
       "createdAt": "2026-11-23T00:00:00Z",
       "technologies": [
-        { "technologyName": "Java 21", "technologyType": "Language" },
-        { "technologyName": "Spring Boot", "technologyType": "Framework" },
-        { "technologyName": "Gemini API 1 + API 2 · 3 server keys", "technologyType": "AI service" },
-        { "technologyName": "TF-IDF · Cosine Similarity", "technologyType": "Information retrieval" },
-        { "technologyName": "MongoDB", "technologyType": "Database" },
-        { "technologyName": "HTML · CSS · JavaScript", "technologyType": "Frontend" }
+        {
+          "technologyName": "Java 21",
+          "technologyType": "Language"
+        },
+        {
+          "technologyName": "Spring Boot",
+          "technologyType": "Framework"
+        },
+        {
+          "technologyName": "Gemini 4 Hydrogen API",
+          "technologyType": "AI service"
+        },
+        {
+          "technologyName": "TF-IDF · Cosine Similarity",
+          "technologyType": "Information retrieval"
+        },
+        {
+          "technologyName": "MongoDB",
+          "technologyType": "Database"
+        },
+        {
+          "technologyName": "HTML · CSS · JavaScript",
+          "technologyType": "Frontend"
+        }
       ]
     }
   ],
