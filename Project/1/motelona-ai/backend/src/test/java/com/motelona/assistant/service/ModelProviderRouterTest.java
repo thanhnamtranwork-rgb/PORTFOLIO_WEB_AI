@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ModelProviderRouterTest {
-    private static final String MODEL = "gemini-3.8-flash";
+    private static final String MODEL = "gemini-4-hydrogen";
 
     @Test
     void routesHostedAnswersToGeminiOnce() throws Exception {
@@ -40,7 +40,7 @@ class ModelProviderRouterTest {
     }
 
     @Test
-    void doesNotRetryAgainstAnotherModelApiWhenGeminiQuotaIsExhausted() throws Exception {
+    void doesNotRetryWhenGeminiQuotaIsExhausted() throws Exception {
         AtomicInteger calls = new AtomicInteger();
         String payload = """
                 {"error":{"message":"quota"}}
@@ -60,7 +60,7 @@ class ModelProviderRouterTest {
 
     @Test
     void leavesLocalKnowledgeAsTheOnlyFallbackWhenNoGeminiKeyIsConfigured() {
-        GeminiModelService gemini = new GeminiModelService(new ObjectMapper(), "", "", "", "", "");
+        GeminiModelService gemini = new GeminiModelService(new ObjectMapper(), "");
         ModelProviderRouter router = new ModelProviderRouter(gemini);
 
         assertFalse(router.isConfigured());
@@ -72,7 +72,7 @@ class ModelProviderRouterTest {
     private ModelProviderRouter router(HttpServer server, String apiKey) {
         String endpoint = "http://127.0.0.1:" + server.getAddress().getPort()
                 + "/v1beta/models/{model}:generateContent";
-        GeminiModelService gemini = new GeminiModelService(new ObjectMapper(), apiKey, "", "", endpoint, MODEL);
+        GeminiModelService gemini = new GeminiModelService(new ObjectMapper(), apiKey, endpoint, MODEL);
         return new ModelProviderRouter(gemini);
     }
 

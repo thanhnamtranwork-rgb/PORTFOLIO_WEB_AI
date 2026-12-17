@@ -1,113 +1,121 @@
-# Hướng dẫn cài đặt và sử dụng
+# Cài đặt và chạy Portfolio trên Windows
 
-Để tìm hiểu dự án, bắt đầu từ [lộ trình đọc](README.md), [sơ đồ thư mục](project-map.md), [hướng dẫn MongoDB](mongodb-data-guide.md) và [kiến trúc AI/Java](ai-architecture.md).
+Dự án gồm website HTML/CSS/JavaScript tĩnh, backend Java 21 + Spring Boot 4.1.3, Maven Wrapper và MongoDB. Hỗ trợ MongoDB Atlas; MongoDB local chỉ dùng khi MongoDB Community Server đã cài và chạy trên Windows được hỗ trợ. Không cần Node.js/npm. MongoDB Compass chỉ là ứng dụng client để xem dữ liệu, không thay cho MongoDB Server.
 
-## 1. Phần mềm cần có
+## Yêu cầu
 
-- JDK 21 trở lên và Maven 3.x.
-- MongoDB Community Server đang chạy. Cài bằng [hướng dẫn chính thức MongoDB 8.0 trên Windows](https://www.mongodb.com/docs/v8.0/tutorial/install-mongodb-on-windows/). Nếu cài dưới dạng Windows Service, trình cài đặt có thể khởi động dịch vụ sau khi cài.
-- MongoDB Compass để xem dữ liệu. Compass là ứng dụng client; nếu chỉ cài Compass, cần cài thêm MongoDB Server.
-- Python 3 để phục vụ các file website tĩnh qua HTTP.
+- Windows 10/11 64-bit.
+- JDK 21 trở lên. Kiểm tra bằng `java --version`.
+- Python 3 để phục vụ website tĩnh qua HTTP. Kiểm tra bằng `python --version`.
+- MongoDB Atlas, hoặc MongoDB Community Server trên Windows 11 x64. Tài liệu Community hiện liệt kê Windows 11 x64; dùng Atlas trên Windows 10.
+- API key Gemini đã cấu hình trong backend chỉ cần cho câu hỏi cần tạo sinh. Câu trả lời cục bộ vẫn dùng được khi key/model không sẵn sàng.
 
-Trong PowerShell, kiểm tra Server đang nghe cổng mặc định:
+Tải phần mềm từ [Eclipse Temurin JDK 21](https://adoptium.net/temurin/releases/?version=21), [Python cho Windows](https://www.python.org/downloads/windows/), [MongoDB Community Server](https://www.mongodb.com/try/download/community) và [MongoDB Compass](https://www.mongodb.com/try/download/compass). Không cài hoặc đổi quyền hệ thống nếu không cần thiết cho môi trường của bạn.
 
-~~~powershell
-Test-NetConnection 127.0.0.1 -Port 27017
-~~~
+## Cấu hình MongoDB Atlas
 
-Kết nối Compass tới `mongodb://127.0.0.1:27017`. Backend mặc định dùng database `motelona_portfolio`.
+1. Dùng cluster và project Atlas đang có. Tài khoản quản trị Atlas và database user của ứng dụng là hai loại tài khoản khác nhau.
+2. Trong **Database Access**, xác nhận database user hiện có quyền đọc/ghi database ứng dụng.
+3. Trong **Network Access**, xác nhận public IP của máy đã nằm trong IP Access List. Chỉ thay đổi mục này nếu Atlas báo địa chỉ hiện tại chưa được cho phép; không mở `0.0.0.0/0`.
+4. Chọn **Connect → Drivers** để xem connection string. Giữ tên database đích `motelona_portfolio` hoặc tên database mà dự án đang dùng. Không gửi URI có thông tin đăng nhập qua chat, ảnh chụp hay Git.
+5. Compass có thể dùng cùng URI để xem dữ liệu. Compass không cài MongoDB Server và không thay cho Atlas.
 
-Nếu đã giải nén MongoDB Server dạng ZIP trong `%LOCALAPPDATA%\Programs\MongoDB\Server`, có thể khởi động server không cần quyền quản trị bằng script ở workspace:
+Trong file `.env`, URI có dạng sau; đây chỉ là ví dụ với chỗ trống, không phải URI thật:
 
-~~~powershell
-Set-Location D:\Portfolio_Web
-.\tools\start-mongodb-local.ps1
-~~~
+```dotenv
+MONGODB_URI=mongodb+srv://<database-user>:<encoded-password>@<cluster-host>/motelona_portfolio?retryWrites=true&w=majority&appName=<app-name>
+```
 
-Script lưu dữ liệu tại `%LOCALAPPDATA%\MongoDB\data\db`, log tại `%LOCALAPPDATA%\MongoDB\log\mongod.log` và chỉ mở kết nối loopback. Khi cài Server thành Windows Service, để dịch vụ đó chạy và không cần gọi script.
+Nếu password có `@`, `:`, `/`, `?` hoặc `#`, encode các ký tự đó trong phần password theo quy tắc URI. Atlas cần DNS SRV và kết nối TLS ra Internet; nếu mạng công ty chặn kết nối, hỏi quản trị mạng thay vì mở database ra Internet.
 
-## 2. Chạy backend
+## File `.env` và Gemini
 
-Cách nhanh để khởi động MongoDB, backend và website cùng lúc:
+Launcher đọc file `Project/1/motelona-ai/backend/.env`; Spring Boot không tự đọc `.env`. Nếu file chưa có, tạo bản sao một lần từ mẫu:
 
-~~~powershell
-Set-Location D:\Portfolio_Web
+```powershell
+$backend = ".\Project\1\motelona-ai\backend"
+$envFile = Join-Path $backend ".env"
+if (-not (Test-Path -LiteralPath $envFile)) {
+    Copy-Item (Join-Path $backend ".env.example") $envFile
+}
+```
+
+Nếu `.env` đã tồn tại, giữ nguyên và không chép đè. Launcher chỉ chuyển `GEMINI_API_KEY_1` và cấu hình MongoDB/port/CORS vào tiến trình backend; không đọc key từ frontend. Model được cố định ở `gemini-4-hydrogen`. Mỗi câu cần tạo sinh dùng một request; lỗi 401/403/429 không thử key khác hoặc model khác. Khi Gemini không khả dụng, giao diện nêu mã HTTP an toàn nếu có và trả fallback cục bộ.
+
+Tại ngày 15/12/2026, [tài liệu model chính thức](https://ai.google.dev/gemini-api/docs/models) liệt kê model ID này. [Bảng giá](https://ai.google.dev/gemini-api/docs/pricing#gemini-4-hydrogen) hiện liệt kê Free Tier $0 cho input/output và Standard Tier $1.50/triệu token input, $7.50/triệu token output. Điều kiện truy cập, quota và giá phụ thuộc project/tài khoản và có thể thay đổi. [Rate limit tính theo project](https://ai.google.dev/gemini-api/docs/rate-limits), nên thêm key trong cùng project không tăng quota. MoteLona không bật Google Search grounding hoặc billing.
+
+Theo [điều khoản Gemini API](https://ai.google.dev/gemini-api/terms), nội dung gửi bằng dịch vụ miễn phí có thể được dùng để cung cấp, cải thiện và phát triển sản phẩm; người đánh giá có thể xem nội dung. Không gửi mật khẩu, API key, thông tin liên hệ riêng hay dữ liệu cá nhân/mật khác. History chỉ lưu khi người dùng bật; memory chỉ lưu khi đã bật và người dùng yêu cầu rõ.
+
+Nếu API trả 401/403, hãy kiểm tra quyền model/API trong AI Studio cho project hiện tại. Nếu trả 429, dừng các lần thử lặp lại và kiểm tra hạn mức/quota của project. Không tạo key/project khác để né giới hạn và không tự bật billing.
+
+## Chạy ứng dụng
+
+Đảm bảo Atlas có thể truy cập từ máy hoặc MongoDB local đang nghe trên cổng 27017. Từ thư mục gốc repo, chạy:
+
+```powershell
 .\tools\start-motelona-local.ps1
-~~~
+```
 
-Launcher đọc các biến cấu hình backend từ `backend/.env`, không in API key và ghi log vào `%LOCALAPPDATA%\MoteLona\log`. Khi khởi động thành công, mở `http://127.0.0.1:5500/`.
+Launcher đọc `.env`, đặt gốc tìm kiếm project, tự chạy MongoDB local nếu URI trỏ về localhost và chưa có tiến trình lắng nghe, khởi chạy backend bằng Maven Wrapper và phục vụ website bằng `python -m http.server`. Lần đầu wrapper tải Maven 3.10.3 và các thư viện Java nên có thể mất vài phút. Log ứng dụng được ghi ở `%LOCALAPPDATA%\MoteLona\log`.
 
-Mở PowerShell tại thư mục gốc `D:\Portfolio_Web`:
+Mặc định `MOTELONA_SEED_ENABLED=true`: backend tạo index, thêm seed vào collection trống và đồng bộ các trường mô tả công khai của riêng record MoteLona. Không xóa collection, history hoặc dự án khác. `CHAY_WEBSITE.cmd` chạy với `-SkipSeed`, nên dùng lệnh PowerShell trên nếu cần áp dụng đồng bộ seed vào MongoDB.
 
-~~~powershell
+Địa chỉ sau khi chạy:
+
+- Trang chủ: `http://127.0.0.1:5500/`
+- Trang MoteLona: `http://127.0.0.1:5500/Project/1/motelona.html`
+- Health/model: `http://127.0.0.1:8080/api/ai/health`
+- Trạng thái MongoDB: `http://127.0.0.1:8080/api/portfolio/status`
+- Portfolio công khai: `http://127.0.0.1:8080/api/portfolio/public`
+
+Để dừng backend và website do launcher mở, chạy trong một PowerShell khác từ thư mục gốc:
+
+```powershell
+.\tools\stop-motelona-local.ps1
+```
+
+Lệnh dừng chỉ các PID được launcher ghi nhận và xác minh command line thuộc repo này; tiến trình dịch vụ đã có sẵn trước khi chạy launcher sẽ không bị dừng. Nếu đổi port, truyền cùng `-SitePort` và `-BackendPort` cho lệnh dừng.
+
+Website tĩnh có nội dung dự phòng khi backend tắt; chat và dữ liệu động cần backend cùng MongoDB. Không mở trang bằng `file://` nếu muốn dùng chat. Để chỉ mở website tĩnh, chạy `python -m http.server 5500 --bind 127.0.0.1` tại thư mục gốc.
+
+## Build và kiểm tra backend
+
+Từ thư mục backend:
+
+```powershell
 Set-Location .\Project\1\motelona-ai\backend
-$env:MONGODB_URI = "mongodb://127.0.0.1:27017/motelona_portfolio"
-$env:MOTELONA_PROJECT_ROOT = (Resolve-Path ..\..\..\..).Path
-~~~
+.\mvnw.cmd -B clean verify
+```
 
-Các key Gemini là tùy chọn. Key 1 và 2 dùng cho API 1 tạo câu trả lời; key 3 dùng cho API 2 trình bày câu của API 1. Không đặt key trong HTML hoặc JavaScript:
+Maven Wrapper dùng phiên bản 3.10.3 và kiểm tra SHA-512. Bộ test không cần gửi request thật tới Gemini. Khi ứng dụng chạy, kiểm tra `/api/ai/health`, `/api/portfolio/status` có `connected: true` và `/api/portfolio/public` có mảng `projects`.
 
-~~~powershell
-$secureKey1 = Read-Host "Gemini API 1 key 1 (Enter để bỏ qua)" -AsSecureString
-$env:GEMINI_API_KEY_1 = [System.Net.NetworkCredential]::new("", $secureKey1).Password
-$secureKey2 = Read-Host "Gemini API 1 key 2 dự phòng (Enter để bỏ qua)" -AsSecureString
-$env:GEMINI_API_KEY_2 = [System.Net.NetworkCredential]::new("", $secureKey2).Password
-$secureKey3 = Read-Host "Gemini API 2 key 3 (Enter để bỏ qua bước trình bày)" -AsSecureString
-$env:GEMINI_API_KEY_3 = [System.Net.NetworkCredential]::new("", $secureKey3).Password
-mvn spring-boot:run
-~~~
+## Biến môi trường
 
-Nếu không có key API 1, Portfolio và câu trả lời cục bộ vẫn chạy được. Khi khởi động, backend tạo index và nạp dữ liệu mẫu vào collection trống; riêng project MoteLona hiện có được đồng bộ mô tả, công nghệ và link trang chi tiết từ seed, giữ nguyên các trường khác.
-
-## 3. Chạy website riêng
-
-Launcher ở mục 2 đã chạy website. Nếu chỉ cần chạy website tĩnh riêng, mở PowerShell tại thư mục gốc dự án:
-
-~~~powershell
-Set-Location D:\Portfolio_Web
-python -m http.server 5500 --bind 127.0.0.1
-~~~
-
-Truy cập `http://127.0.0.1:5500/`. Trang MoteLona ở `http://127.0.0.1:5500/Project/1/motelona.html`. Có thể nhấp đúp `index.html` để xem Portfolio tĩnh. Chat và dữ liệu động cần backend; để bật các chức năng đó, chạy launcher hoặc mở website qua `http://127.0.0.1:5500/`.
-
-## 4. Kiểm tra nhanh
-
-- `http://127.0.0.1:8080/api/ai/health` — trạng thái backend, API 1 và API 2.
-- `http://127.0.0.1:8080/api/portfolio/status` — database đang kết nối; provider cần là `mongodb`.
-- `http://127.0.0.1:8080/api/portfolio/public` — hồ sơ, học vấn, kỹ năng và dự án đã seed.
-- Compass → `motelona_portfolio` — collection `portfolio_profile`, `portfolio_education`, `portfolio_experience`, `portfolio_skill_categories`, `portfolio_projects` và các collection hoạt động.
-
-Nếu nhận lỗi “Không kết nối được với backend”, kiểm tra backend có đang chạy ở cổng 8080 và MongoDB Server có đang nghe cổng 27017 không. Nếu log báo `MongoSocketOpenException` hoặc `Connection refused`, Compass đang mở không có nghĩa Server đã chạy. URI có tên database sai thì ứng dụng sẽ tạo/sử dụng database ở URI đó; hãy kiểm tra `MONGODB_URI` trong terminal backend.
-
-## 5. Chạy dự án ở máy chủ
-
-Backend và website phải được triển khai ở nơi người dùng truy cập được. Bật HTTPS, cấu hình `MOTELONA_CORS_ORIGINS` với origin website chính xác và đặt `window.MOTELONA_API_BASE` thành URL HTTPS của backend. Dùng MongoDB Atlas hoặc MongoDB Server được bảo vệ; không mở MongoDB trực tiếp ra Internet. Tạo database user giới hạn quyền trong database ứng dụng và lưu thông tin xác thực bằng secret/environment của nền tảng triển khai.
-
-Các biến chính:
-
-| Biến | Công dụng |
+| Biến | Ý nghĩa |
 |---|---|
-| `MONGODB_URI` | URI kết nối, bao gồm host, port và database đích. Mặc định: `mongodb://127.0.0.1:27017/motelona_portfolio`. |
-| `MOTELONA_PROJECT_ROOT` | Gốc workspace cho tìm kiếm file dự án trong allow-list. |
-| `GEMINI_API_KEY_1`, `GEMINI_API_KEY_2` | API 1 tạo câu trả lời bằng key 1; chuyển sang key 2 khi key 1 bị từ chối hoặc hết quota (HTTP 401/403/429). |
-| `GEMINI_API_KEY_3` | API 2 dùng key 3 để trình bày câu API 1; lỗi API 2 vẫn trả câu API 1. |
-| `MOTELONA_PRESENTATION_ENABLED`, `MOTELONA_PRESENTATION_TIMEOUT_MS`, `MOTELONA_PRESENTATION_MAX_OUTPUT_TOKENS` | Bật/tắt API 2, đặt timeout và giới hạn đầu ra trình bày. |
-| `MOTELONA_CORS_ORIGINS` | Danh sách origin website được phép gọi backend, phân cách bằng dấu phẩy. |
-| `MOTELONA_SERVER_ADDRESS`, `MOTELONA_PORT` | Địa chỉ bind và cổng backend. Mặc định `127.0.0.1:8080`. |
+| `MONGODB_URI` | URI MongoDB local hoặc Atlas, kèm database đích. |
+| `GEMINI_API_KEY_1` | Key Gemini hiện có; chỉ backend đọc. |
+| `MOTELONA_PROJECT_ROOT` | Gốc project để tìm nội dung; launcher tự đặt. |
+| `MOTELONA_CORS_ORIGINS` | Danh sách origin tường minh được gọi backend; mặc định gồm `localhost`/`127.0.0.1` cổng 5500 và 8000. |
+| `MOTELONA_PORT` | Cổng backend; mặc định 8080. |
+| `MOTELONA_SERVER_ADDRESS` | Địa chỉ bind backend; mặc định `127.0.0.1`. |
+| `MOTELONA_SEED_ENABLED` | Mặc định `true`; tạo index, seed collection trống và đồng bộ bản ghi MoteLona. `false` bỏ qua các thao tác startup này. |
 
-## 6. Quyền riêng tư và vận hành
+Launcher chuyển biến từ `.env` vào tiến trình Maven. Khi chạy `mvnw.cmd` trực tiếp, phải đặt các biến trong PowerShell trước khi khởi động. File mẫu không ghi key thật.
 
-- Lịch sử chỉ lưu khi khách truy cập bật lựa chọn lưu lịch sử. Backend giữ tối đa 200 message cho một session; xóa history sẽ xóa tài liệu tin nhắn và session metadata.
-- Memory chỉ lưu sau khi bật và yêu cầu ghi nhớ rõ ràng. API key, password và secret bị chặn trước khi ghi.
-- Session ID không phải tài khoản đăng nhập. Không đưa thông tin cá nhân nhạy cảm vào chat.
-- API 1 có thể chuyển từ key 1 sang key 2 khi gặp HTTP 401, 403 hoặc 429. API 2 chỉ dùng key 3; nếu lỗi, timeout hoặc đầu ra không hợp lệ thì backend trả nguyên câu API 1. Các key trong cùng Google project dùng chung quota.
-- Seed chỉ thêm bản ghi vào collection trống. Khi khởi động, riêng các trường mô tả, công nghệ và link chi tiết của project MoteLona được làm mới từ seed; các trường còn lại và bản ghi khác không bị thay đổi.
-- Backend chỉ dùng MongoDB. Portfolio nằm trong các collection `portfolio_*`; lịch sử và memory tùy chọn nằm trong `conversation_*` và `user_memories`.
+## Khắc phục sự cố
 
-## 7. Chẩn đoán
+| Triệu chứng | Cách kiểm tra |
+|---|---|
+| `java` không nhận diện | Cài JDK 21+, mở PowerShell mới rồi chạy `java --version`. |
+| Maven Wrapper tải thất bại | Kiểm tra kết nối mạng/proxy tới Apache Maven và Maven Central; không cần cài Maven riêng. |
+| `python` không nhận diện | Cài Python 3 và bật PATH; kiểm tra `python --version`. |
+| Cổng 5500/8080 bận | Đóng ứng dụng giữ cổng hoặc chạy launcher với port khác; đồng thời cập nhật CORS origin nếu đổi cổng website. Launcher không dừng tiến trình lạ. |
+| MongoDB local `Connection refused` | Xác nhận MongoDB Community Server đang chạy; Compass không có nghĩa database server đang chạy. Kiểm tra `Test-NetConnection 127.0.0.1 -Port 27017`. |
+| Atlas không kết nối | Kiểm tra URI, database user, DNS SRV/TLS và trạng thái cluster. Chỉ khi Atlas báo IP chưa được phép thì người quản lý mới cập nhật IP Access List hiện tại. |
+| CORS | Dùng đúng scheme/host/port trong `MOTELONA_CORS_ORIGINS`, ví dụ `http://127.0.0.1:5500`. Wildcard bị từ chối. |
+| Gemini HTTP 401/403 | Kiểm tra key đang có và quyền Gemini 4 Hydrogen/API trong AI Studio của cùng project. Fallback cục bộ vẫn được ghi rõ. |
+| Gemini HTTP 429 | Xem quota/rate limit của project và đợi hạn mức phù hợp; backend không thử key khác. |
+| Portfolio không có dự án | Kiểm tra database name trong URI và `MOTELONA_SEED_ENABLED`; seed chỉ bổ sung collection trống và cập nhật trường public của dự án MoteLona. |
 
-- **Backend không khởi động:** xem lỗi đầu tiên trong terminal; xác minh JDK 21 và chạy Maven từ thư mục `backend`.
-- **Không kết nối database:** kiểm tra MongoDB Community Server và URI. Mặc định phải chạy MongoDB trên `127.0.0.1:27017`.
-- **Portfolio API rỗng:** kiểm tra `portfolio-seed.json`, collection đích và database ở URI. Seed chỉ tự nạp nếu collection trống.
-- **Frontend báo lỗi CORS:** dùng origin trùng chính xác với cấu hình `MOTELONA_CORS_ORIGINS`.
-- **AI không tạo sinh:** mở `/api/ai/health`, kiểm tra key/model/quota; fallback cục bộ không phải LLM tạo văn bản tổng quát.
+Không gửi `.env`, URI Atlas hoặc log có thông tin nhạy cảm khi nhờ người khác xử lý lỗi.

@@ -1,6 +1,6 @@
 # MongoDB: dữ liệu được lưu và chạy như thế nào?
 
-Tài liệu này giải thích đường đi của dữ liệu trong dự án bằng các bước đơn giản. Database hiện tại là motelona_portfolio.
+Tài liệu này giải thích đường đi của dữ liệu trong dự án. URI hiện dùng database `motelona_portfolio`; backend cũng hỗ trợ database được chỉ định trong `MONGODB_URI`.
 
 ## 1. Phân biệt ba khái niệm
 
@@ -8,7 +8,7 @@ Tài liệu này giải thích đường đi của dữ liệu trong dự án b�
 - **MongoDB Compass** là ứng dụng để xem và sửa dữ liệu. Compass không thay thế Server.
 - **Database → collection → document**: database chứa các nhóm dữ liệu (collection); mỗi bản ghi trong collection là một document dạng BSON, gần giống JSON.
 
-Ví dụ: database motelona_portfolio có collection portfolio_projects; mỗi dự án là một document.
+Ví dụ: database `motelona_portfolio` có collection `portfolio_projects`; mỗi dự án là một document.
 
 ## 2. Đường đi khi mở website
 
@@ -35,18 +35,18 @@ Khi backend hoặc database tắt, portfolio vẫn có nội dung HTML tĩnh đ�
 
 ## 3. Tạo dữ liệu ban đầu
 
-Khi backend khởi động, MongoPortfolioInitializer.java:
+Khi backend khởi động và `MOTELONA_SEED_ENABLED=true` (mặc định), MongoPortfolioInitializer.java:
 
 1. Tạo các index cần cho truy vấn.
 2. Đọc dữ liệu mẫu từ backend/src/main/resources/portfolio-seed.json.
 3. Thêm dữ liệu mẫu vào collection còn trống.
 4. Không nạp lại collection đã có dữ liệu, để tránh ghi đè nội dung đã sửa trong Compass.
 
-Ngoại lệ có chủ đích: khi backend khởi động, document MoteLona có `_id` `motelona-ai-website-assistant` chỉ được đồng bộ các trường mô tả song ngữ, công nghệ và `demoUrl` từ seed để nội dung khớp với ứng dụng. Các trường khác của document và các project khác được giữ nguyên. Sửa các dữ liệu còn lại trong Compass không bị ghi đè.
+Ngoại lệ có chủ đích: khi seed bật, document MoteLona có `_id` `motelona-ai-website-assistant` được đồng bộ các trường mô tả song ngữ, công nghệ và `demoUrl` từ seed để nội dung khớp với ứng dụng. Các trường khác của document và các dự án khác được giữ nguyên. Không có collection hoặc history nào bị xóa.
 
 ## 4. Những collection chính
 
-Mở Compass → localhost:27017 → motelona_portfolio.
+Trong Compass, dùng URI local hoặc Atlas tương ứng với `MONGODB_URI`. Với local mặc định, kết nối `mongodb://127.0.0.1:27017` rồi mở `motelona_portfolio`. Compass không thay cho server.
 
 | Collection | Nội dung | Khi nào được ghi |
 |---|---|---|
@@ -106,6 +106,10 @@ Các ví dụ trên chỉ minh họa cấu trúc, không phải bản ghi thật
 
 Các API đọc/xóa lịch sử và memory nằm trong MemoryController.java. Không có trang quản trị Portfolio để sửa hồ sơ; dữ liệu hiện tại có thể xem/sửa bằng Compass.
 
+### Snapshot dữ liệu công khai
+
+Kiểm tra Atlas ngày 15/12/2026: một hồ sơ, một bản ghi học vấn, một hoạt động/kinh nghiệm, 13 mục kỹ năng, một dự án công khai (**MoteLona — Trợ lý AI cho website**) và không có mục tri thức AI đang hoạt động. Đây là số liệu tại thời điểm kiểm tra; `/api/portfolio/public` là nguồn hiện tại cho website.
+
 ## 7. Tìm đúng file để sửa dữ liệu
 
 | Muốn thay đổi | Bắt đầu ở |
@@ -128,4 +132,23 @@ mongodb://127.0.0.1:27017/inventory_app
 ~~~
 
 Database mới sẽ được tạo khi ứng dụng ghi document đầu tiên. Không dùng chung database motelona_portfolio hoặc database test cho một dự án khác. Khi dùng Atlas hoặc bật xác thực, giữ username/password trong biến môi trường, không đặt trong HTML hay JavaScript.
+
+## 9. Kết nối MongoDB Atlas
+
+Backend dùng Spring Data MongoDB và đọc URI từ `MONGODB_URI`. URI dạng `mongodb+srv://` dùng được; không cần cài MongoDB Server trên máy khi kết nối tới Atlas. Máy vẫn cần Internet và JDK để chạy backend.
+
+1. Dùng cluster/project Atlas hiện tại. Xác nhận IP máy đã có trong **Network Access** và database user trong **Database Access** có quyền đọc/ghi tối thiểu. Chỉ người quản lý Atlas cập nhật IP nếu Atlas báo IP chưa được phép; không cho phép mọi IP (`0.0.0.0/0`). Atlas user đăng nhập trang web không phải database user.
+2. Trong **Connect → Drivers**, chọn Java để lấy connection string. Giữ cấu trúc Atlas cấp và đổi phần tên database thành `motelona_portfolio`.
+3. Tạo `Project/1/motelona-ai/backend/.env` từ `.env.example` nếu file chưa tồn tại, rồi đặt:
+
+~~~dotenv
+MONGODB_URI=mongodb+srv://<database-user>:<encoded-password>@<cluster-host>/motelona_portfolio?retryWrites=true&w=majority&appName=<app-name>
+~~~
+
+4. Nếu password chứa ký tự có ý nghĩa trong URI (`@`, `:`, `/`, `?`, `#`...), hãy percent-encode username/password. Không thêm URI thật vào báo cáo hoặc GitHub; `.env` đã bị Git bỏ qua.
+5. Nếu cluster đang **REPAIRING**, chờ Atlas báo hoạt động trước khi thử kết nối. Sau đó chạy `tools/start-motelona-local.ps1`, rồi kiểm tra `http://127.0.0.1:8080/api/portfolio/status`. Atlas phải có `connected=true` và `provider=mongodb`.
+
+Atlas giới hạn kết nối theo IP Access List và database user. Nếu mạng đang dùng chặn DNS SRV hoặc kết nối TLS outbound tới Atlas, hãy hỏi quản trị mạng; không mở MongoDB ra Internet. Seed được ghi vào database trong URI khi collection còn trống, vì vậy kiểm tra database name trước lần chạy đầu. Xem [hướng dẫn kết nối Atlas](https://www.mongodb.com/docs/atlas/connect-to-database-deployment/) nếu giao diện Atlas thay đổi.
+
+Để khởi động backend mà không tạo index, nạp seed hoặc cập nhật document MoteLona, đặt `MOTELONA_SEED_ENABLED=false`. Chỉ dùng cách này khi database đã có cấu trúc và dữ liệu cần thiết; cơ sở dữ liệu mới sẽ không tự được khởi tạo.
 

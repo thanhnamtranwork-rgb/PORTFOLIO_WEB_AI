@@ -9,6 +9,7 @@ import org.bson.Document;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.index.Index;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Component;
 
 /** Creates MongoDB indexes and inserts starter Portfolio records without replacing user-edited data. */
 @Component
+@ConditionalOnProperty(prefix = "motelona.seed", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class MongoPortfolioInitializer implements ApplicationRunner {
     private static final String PROFILE = "portfolio_profile";
     private static final String EDUCATION = "portfolio_education";

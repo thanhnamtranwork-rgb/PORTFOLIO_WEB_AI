@@ -15,7 +15,8 @@ public class IntentClassifier {
     public IntentClassifier() {
         add(Intent.GREETING, "xin chao", "chao ban", "hello", "hi there", "good morning", "ban khoe khong");
         add(Intent.THANKS, "cam on", "cam on ban", "thank you", "thanks a lot");
-        add(Intent.CAPABILITIES, "ban co the lam gi", "ban biet lam gi", "what can you do", "how can you help me",
+        add(Intent.CAPABILITIES, "ban co the lam gi", "ban co kha nang gi", "ban lam duoc gi", "ban giup duoc gi",
+                "ban biet lam gi", "what can you do", "how can you help me",
                 "chuc nang cua tro ly", "motelona co the lam gi", "mote lona lam gi", "what does motelona do",
                 "what can motelona do", "what is motelona", "motelona features", "motelona capabilities",
                 "what features does motelona have", "motelona co nhung chuc nang gi", "cac chuc nang cua motelona",
@@ -50,7 +51,8 @@ public class IntentClassifier {
     private Intent explicitIntent(String q) {
         if (contains(q, "xin chao", "chao ban", "hello", "hi ", "good morning", "good evening")) return Intent.GREETING;
         if (contains(q, "cam on", "thank you", "thanks")) return Intent.THANKS;
-        if (contains(q, "ban co the lam gi", "ban biet lam gi", "chuc nang cua ban", "chuc nang cua motelona",
+        if (contains(q, "ban co the lam gi", "ban co kha nang gi", "ban lam duoc gi", "ban giup duoc gi",
+                "tro ly co the lam gi", "tro ly lam duoc gi", "ban biet lam gi", "chuc nang cua ban", "chuc nang cua motelona",
                 "motelona co the lam gi", "motelona lam gi", "mote lona lam gi", "what can you do",
                 "what does motelona do", "what can motelona do", "what is motelona", "motelona features",
                 "motelona capabilities", "what features does motelona have", "motelona co nhung chuc nang gi",

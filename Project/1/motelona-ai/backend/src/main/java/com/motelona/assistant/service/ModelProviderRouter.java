@@ -10,8 +10,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class ModelProviderRouter {
     private static final Logger log = LoggerFactory.getLogger(ModelProviderRouter.class);
-    private static final Duration TOTAL_REQUEST_BUDGET = Duration.ofSeconds(12);
-    private static final Duration MAX_PROVIDER_ATTEMPT = Duration.ofSeconds(7);
+    private static final Duration TOTAL_REQUEST_BUDGET = Duration.ofSeconds(20);
+    private static final Duration MAX_PROVIDER_ATTEMPT = Duration.ofSeconds(20);
     private final GeminiModelService gemini;
 
     public ModelProviderRouter(GeminiModelService gemini) {
@@ -46,7 +46,7 @@ public class ModelProviderRouter {
 
     public boolean isConfigured() { return gemini.isConfigured(); }
     public String primaryProvider() { return isConfigured() ? gemini.name() : "local-knowledge-fallback"; }
-    public String primaryModel() { return isConfigured() ? gemini.modelName() : "local-knowledge-fallback"; }
+    public String primaryModel() { return gemini.modelName(); }
     public List<String> configuredProviders() { return isConfigured() ? List.of(gemini.name()) : List.of(); }
 
     public record ProviderAnswer(String provider, String model, String text) { }

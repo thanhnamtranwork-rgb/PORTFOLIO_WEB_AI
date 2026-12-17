@@ -63,30 +63,30 @@
   const dict = {
     en: {
       openAssistant:"MoteLona", openAssistantLabel:"Open MoteLona assistant", close:"Close assistant", title:"MoteLona", subtitle:"AI website assistant", resizePanel:"Drag the corner to resize",
-      statusChecking:"Connecting to the MoteLona backend…", statusOnline:"Ready · local FAQ first · model calls have a short time limit", statusOffline:"Backend unreachable · check the Java service", statusFileOrigin:"This page was opened as a local file. Open http://127.0.0.1:5500/ to connect to the backend.", statusConfigure:"The AI backend URL is not configured for this hosted website", backendNotConfigured:"The chat interface is ready, but no AI backend URL is configured. Set window.MOTELONA_API_BASE to your deployed HTTPS backend URL.",
-      welcome:"Hello, I am MoteLona. Ask about this website, the Portfolio, MoteLona, its technologies, or project files. Common questions about profile, skills, projects, education, experience, and contact are answered from available Portfolio data. Turn on Web search only when you need public sources. You can also ask me to explain selected text.",
+      statusChecking:"Connecting to the MoteLona backend…", statusOnline:"Ready · ask about this Portfolio", statusOffline:"Backend unreachable · check the Java service", statusFileOrigin:"This page was opened as a local file. Open http://127.0.0.1:5500/ to connect to the backend.", statusConfigure:"The AI backend URL is not configured for this hosted website", backendNotConfigured:"The chat interface is ready, but no AI backend URL is configured. Set window.MOTELONA_API_BASE to your deployed HTTPS backend URL.",
+      welcome:"Hello, I am MoteLona. What would you like to know about this Portfolio? Ask about the profile, skills, projects or education, or select a passage and ask me to explain it.",
       placeholder:"Ask a question…", send:"Send message", explainSelection:"Explain selected text", settings:"Privacy & memory", clear:"Clear this chat", closePanel:"Close", settingsTitle:"Privacy controls",
-      settingsDescription:"Supported FAQs are answered locally. When synthesis is needed, Gemini API 1 uses key 1 and retries with key 2 when Google rejects or rate-limits key 1. Gemini API 2 uses key 3 to present API 1’s answer; if API 2 fails, MoteLona returns the API 1 answer. Google may use Free-tier content to improve its products, so avoid sensitive information. History and memory are saved only when enabled; public web search runs only when requested.",
-      historyLabel:"Save chat history to the MongoDB database", memoryLabel:"Allow long-term memory only when I explicitly ask to remember something", onlineLabel:"Gemini API 1 may process your question and relevant evidence using key 1, then key 2 on HTTP 401, 403 or 429. Gemini API 2 uses key 3 to present API 1’s answer and falls back to that answer if it fails. Google may use Free-tier content to improve its products. Optional public web search sends a query to a public search service. Never enter passwords, API keys, or sensitive personal information.", saveSettings:"Save choices", cancel:"Cancel", historyOn:"History: on", historyOff:"History: off", memoryOn:"Memory: on", memoryOff:"Memory: off",
-      emptySelection:"Select some text on the page first, then choose “Explain selected text”.", working:"Searching the Portfolio and relevant notes…", workingSlow:"This is taking a little longer. You can keep the question focused for a quicker answer.", workingVerySlow:"API 1 has a request time limit; MoteLona uses a local answer when available if API 1 fails. If API 2 fails, the API 1 answer is kept.", requestTimedOut:"The request timed out. Please try a shorter question or retry.", retry:"Try again", requestFailed:"Could not get a response. Check the backend and Gemini API keys 1 and 2, then try again.",
-      greetingTip:"Try asking about this website", promptProjects:"Portfolio projects", promptCapabilities:"What MoteLona can do", promptPrivacy:"Chat data and privacy", promptDatabase:"Portfolio database data", suggestionsAria:"Suggested questions", webDisabled:"Internet search is unavailable right now.",
-      stackAria:"Technology stack", previewAria:"MoteLona capabilities", projectKicker:"PORTFOLIO ASSISTANT · GEMINI API 1 + API 2 · 3 SERVER KEYS", projectTitle:"MoteLona — AI Website Assistant", projectDescription:"Gemini API 1 answers with key 1, then key 2 when key 1 is rejected or rate-limited. Gemini API 2 uses key 3 to present API 1’s answer; if it fails, MoteLona returns API 1’s answer. Keys stay on the Java backend.", projectStatus:"API 1 generates with key 1 → key 2 fallback; API 2 presents with key 3 and falls back to API 1’s answer.", learnMore:"View project details", projectAria:"Explore the MoteLona project overview",
+      settingsDescription:"MoteLona answers from published Portfolio information when it can. Questions that need synthesis use one request to Gemini 4 Hydrogen with the backend key. If Gemini is unavailable, MoteLona labels and returns a local answer. Google may use Free-tier content to improve its products, so avoid sensitive information. Chat history and memory are saved only when enabled. Web search runs only when requested.",
+      historyLabel:"Save chat history to the MongoDB database", memoryLabel:"Allow long-term memory only when I explicitly ask to remember something", onlineLabel:"When synthesis is needed, the backend sends one request to gemini-4-hydrogen using the configured key. It does not try another key or model. If Gemini fails, the app labels its local fallback and shows a safe HTTP status when available. Web search sends a separate query to a public search service. Google may use Free-tier content to improve its products. Never enter passwords, API keys, or sensitive personal information.", saveSettings:"Save choices", cancel:"Cancel", historyOn:"History: on", historyOff:"History: off", memoryOn:"Memory: on", memoryOff:"Memory: off",
+      emptySelection:"Select some text on the page first, then choose “Explain selected text”.", working:"Searching the Portfolio and relevant notes…", workingSlow:"This is taking a little longer. You can keep the question focused for a quicker answer.", workingVerySlow:"Gemini may take a moment. If Gemini cannot answer, I will use a local response when one is available.", requestTimedOut:"The request timed out. Please try a shorter question or retry.", retry:"Try again", requestFailed:"Could not get a response. Check the backend and Gemini configuration, then try again.",
+      greetingTip:"Try asking about this website", promptProjects:"Portfolio projects", promptCapabilities:"What MoteLona can do", promptPrivacy:"Chat data and privacy", promptDatabase:"What data is on this Portfolio?", suggestionsAria:"Suggested questions", webDisabled:"Internet search is unavailable right now.",
+      stackAria:"Technology stack", previewAria:"MoteLona capabilities", projectKicker:"BILINGUAL PORTFOLIO ASSISTANT · JAVA · GEMINI 4 HYDROGEN", projectTitle:"MoteLona — AI Website Assistant", projectDescription:"A bilingual Portfolio assistant that answers from public records and project documents. It uses one Gemini 4 Hydrogen request when synthesis is needed and labels its local fallback if Gemini is unavailable.", projectStatus:"Ask about the Portfolio, request an explanation of a passage, or search relevant project documents.", learnMore:"View project details", projectAria:"Explore the MoteLona project overview",
       navDone:"Taking you to the requested section.", navMissing:"I could not find that section on this version of the page.", localAI:"MoteLona Portfolio fallback", actionDone:"Action completed", sourceWebsite:"Website context", sourceGlossary:"Built-in glossary", sourceModel:"MoteLona AI", saved:"Memory saved.", forgotten:"Matching memory items were deleted.", memoryOffNotice:"Long-term memory is off. Open Privacy & memory to enable it before asking me to remember something.",
-      termLevels:"Explanation level", basic:"Basic", technical:"Technical", deep:"In depth", explain:"Explain", exportData:"Export saved data", deleteHistory:"Delete saved history", deleteMemories:"Delete all saved memories", confirmDeleteHistory:"Delete saved chat history for this session?", confirmDeleteMemories:"Delete every saved memory? This cannot be undone.", historyDeleted:"Saved chat history deleted.", memoriesDeleted:"All saved memories deleted.", settingsSaved:"Privacy choices saved.", settingsNotPersisted:"The choices could not be saved in browser storage; they may reset when this page closes.", historyDisableDeleteFailed:"History recording is now off, but previously saved history could not be deleted. Use Delete saved history when the backend is available.", webSearch:"Web search", webSearchOn:"Web search: on", webSearchOff:"Web search: off", webSearchHelp:"When enabled, public web search retrieves sources for API 1 to analyze and cite. API 2 can present the resulting answer; Portfolio and project-file search always stays on.", webSearchSource:"Web sources", webSearchHeading:"Sources cited", webSearchPrompt:"Search the web for", webSearchFailed:"Online research could not be completed right now. Check the search configuration and try again.", webSearchNoResults:"No cited web sources were returned.", navHighlightMissing:"I reached the section, but could not find that exact phrase to highlight."
+      termLevels:"Explanation level", basic:"Basic", technical:"Technical", deep:"In depth", explain:"Explain", exportData:"Export saved data", deleteHistory:"Delete saved history", deleteMemories:"Delete all saved memories", confirmDeleteHistory:"Delete saved chat history for this session?", confirmDeleteMemories:"Delete every saved memory? This cannot be undone.", historyDeleted:"Saved chat history deleted.", memoriesDeleted:"All saved memories deleted.", settingsSaved:"Privacy choices saved.", settingsNotPersisted:"The choices could not be saved in browser storage; they may reset when this page closes.", historyDisableDeleteFailed:"History recording is now off, but previously saved history could not be deleted. Use Delete saved history when the backend is available.", webSearch:"Web search", webSearchOn:"Web search: on", webSearchOff:"Web search: off", webSearchHelp:"When enabled, MoteLona looks for public sources to help answer your question. Portfolio and project-document search is also available.", webSearchSource:"Web sources", webSearchHeading:"Sources cited", webSearchPrompt:"Search the web for", webSearchFailed:"Online research could not be completed right now. Check the search configuration and try again.", webSearchNoResults:"No cited web sources were returned.", navHighlightMissing:"I reached the section, but could not find that exact phrase to highlight."
     },
     vi: {
       openAssistant:"MoteLona", openAssistantLabel:"Mở trợ lý MoteLona", close:"Đóng trợ lý", title:"MoteLona", subtitle:"Trợ lý website MoteLona", resizePanel:"Kéo góc để đổi kích thước",
-      statusChecking:"Đang kết nối backend MoteLona…", statusOnline:"Đã sẵn sàng · ưu tiên FAQ cục bộ · lượt gọi model có giới hạn thời gian", statusOffline:"Không kết nối được backend · hãy kiểm tra dịch vụ Java", statusFileOrigin:"Bạn đang mở tệp HTML trực tiếp. Hãy mở http://127.0.0.1:5500/ để kết nối backend.", statusConfigure:"Website công khai chưa được cấu hình URL backend", backendNotConfigured:"Giao diện chat đã sẵn sàng nhưng chưa có URL backend AI. Hãy cấu hình window.MOTELONA_API_BASE thành URL HTTPS của backend đã triển khai.",
-      welcome:"Chào bạn, mình là MoteLona. Bạn có thể hỏi về website, Portfolio, dự án MoteLona và các công nghệ liên quan. Những câu thường gặp về hồ sơ, kỹ năng, dự án, học vấn, kinh nghiệm và liên hệ sẽ được trả lời từ dữ liệu Portfolio nếu có. Chỉ bật Tìm web khi cần nguồn công khai; bạn cũng có thể yêu cầu giải thích đoạn đã chọn.",
+      statusChecking:"Đang kết nối backend MoteLona…", statusOnline:"Đã sẵn sàng · hỏi về Portfolio", statusOffline:"Không kết nối được backend · hãy kiểm tra dịch vụ Java", statusFileOrigin:"Bạn đang mở tệp HTML trực tiếp. Hãy mở http://127.0.0.1:5500/ để kết nối backend.", statusConfigure:"Website công khai chưa được cấu hình URL backend", backendNotConfigured:"Giao diện chat đã sẵn sàng nhưng chưa có URL backend AI. Hãy cấu hình window.MOTELONA_API_BASE thành URL HTTPS của backend đã triển khai.",
+      welcome:"Chào bạn, mình là MoteLona. Bạn muốn tìm hiểu điều gì về Portfolio? Cứ hỏi về hồ sơ, kỹ năng, dự án hoặc học vấn; nếu muốn, bạn có thể chọn một đoạn văn để mình giải thích.",
       placeholder:"Nhập câu hỏi…", send:"Gửi tin nhắn", explainSelection:"Giải thích phần đã bôi đen", settings:"Quyền riêng tư & bộ nhớ", clear:"Xóa hội thoại này", closePanel:"Đóng", settingsTitle:"Quản lý quyền riêng tư",
-      settingsDescription:"FAQ được hỗ trợ sẽ trả lời cục bộ. Khi cần tổng hợp, Gemini API 1 dùng khóa 1 và chuyển sang khóa 2 nếu Google từ chối hoặc giới hạn khóa 1. Gemini API 2 chỉ dùng khóa 3 để trình bày lại câu của API 1; nếu API 2 lỗi, ứng dụng giữ nguyên câu trả lời API 1. Google có thể dùng nội dung Free để cải thiện sản phẩm, vì vậy không gửi dữ liệu nhạy cảm. Lịch sử và bộ nhớ chỉ lưu khi bạn bật; tìm web chỉ chạy khi được yêu cầu.",
-      historyLabel:"Lưu lịch sử trò chuyện trong MongoDB (backend Java)", memoryLabel:"Cho phép bộ nhớ dài hạn, chỉ khi tôi chủ động yêu cầu ghi nhớ", onlineLabel:"Gemini API 1 có thể xử lý câu hỏi và dữ liệu liên quan bằng khóa 1, rồi khóa 2 nếu Google trả HTTP 401, 403 hoặc 429. Gemini API 2 chỉ dùng khóa 3 để trình bày câu của API 1; nếu lỗi, ứng dụng dùng lại câu API 1. Google có thể dùng nội dung Free để cải thiện sản phẩm. Tìm web gửi truy vấn tới dịch vụ tìm kiếm công khai. Không nhập mật khẩu, API key hoặc dữ liệu cá nhân nhạy cảm.",
+      settingsDescription:"MoteLona trả lời từ dữ liệu Portfolio công khai khi có thể. Câu hỏi cần tổng hợp dùng một request Gemini 4 Hydrogen bằng key phía backend. Nếu Gemini không khả dụng, MoteLona ghi rõ và dùng câu trả lời cục bộ. Google có thể dùng nội dung Free tier để cải thiện sản phẩm, nên đừng gửi thông tin nhạy cảm. Lịch sử và bộ nhớ chỉ lưu khi bạn bật; tìm web chỉ chạy khi bạn yêu cầu.",
+      historyLabel:"Lưu lịch sử trò chuyện trong MongoDB (backend Java)", memoryLabel:"Cho phép bộ nhớ dài hạn, chỉ khi tôi chủ động yêu cầu ghi nhớ", onlineLabel:"Khi cần tổng hợp, backend gửi một request tới gemini-4-hydrogen bằng key đã cấu hình. Hệ thống không thử key hay model khác. Nếu Gemini lỗi, app đánh dấu fallback cục bộ và nêu HTTP status an toàn khi có. Tìm web gửi truy vấn riêng tới dịch vụ tìm kiếm công khai. Google có thể dùng nội dung Free tier để cải thiện sản phẩm. Không nhập mật khẩu, API key hoặc thông tin cá nhân nhạy cảm.",
       saveSettings:"Lưu lựa chọn", cancel:"Hủy", historyOn:"Lịch sử: bật", historyOff:"Lịch sử: tắt", memoryOn:"Bộ nhớ: bật", memoryOff:"Bộ nhớ: tắt",
-      emptySelection:"Hãy bôi đen một đoạn chữ trên trang trước, sau đó chọn “Giải thích phần đã bôi đen”.", working:"Đang tìm trong Portfolio và tài liệu liên quan…", workingSlow:"MoteLona đang xử lý thêm một chút. Câu hỏi gọn thường nhận câu trả lời nhanh hơn.", workingVerySlow:"API 1 có giới hạn thời gian; nếu API 1 lỗi, MoteLona dùng câu trả lời cục bộ khi có. Nếu API 2 lỗi, ứng dụng giữ lại câu trả lời API 1.", requestTimedOut:"Yêu cầu đã quá thời gian chờ. Hãy thử câu ngắn hơn hoặc gửi lại.", retry:"Thử lại", requestFailed:"Chưa nhận được câu trả lời. Hãy kiểm tra backend và Gemini API key 1, 2, sau đó thử lại.",
-      greetingTip:"Thử hỏi về website này", promptProjects:"Dự án trong Portfolio", promptCapabilities:"MoteLona có thể giúp gì?", promptPrivacy:"Dữ liệu chat và quyền riêng tư", promptDatabase:"Dữ liệu database Portfolio", suggestionsAria:"Gợi ý câu hỏi", webDisabled:"Tìm kiếm trên Internet hiện tạm thời không khả dụng.",
-      stackAria:"Công nghệ sử dụng", previewAria:"Các chức năng MoteLona", projectKicker:"TRỢ LÝ PORTFOLIO · GEMINI API 1 + API 2 · 3 KHÓA MÁY CHỦ", projectTitle:"MoteLona — Trợ lý AI cho website", projectDescription:"Gemini API 1 trả lời bằng khóa 1, rồi khóa 2 nếu khóa 1 bị từ chối hoặc giới hạn. Gemini API 2 dùng khóa 3 để trình bày câu trả lời API 1; nếu lỗi, MoteLona trả về câu API 1. Các khóa chỉ nằm ở backend Java.", projectStatus:"API 1 tạo câu trả lời bằng khóa 1 → khóa 2 dự phòng; API 2 trình bày bằng khóa 3 và giữ câu API 1 nếu lỗi.", learnMore:"Xem chi tiết dự án", projectAria:"Mở trang giới thiệu dự án MoteLona",
+      emptySelection:"Hãy bôi đen một đoạn chữ trên trang trước, sau đó chọn “Giải thích phần đã bôi đen”.", working:"Đang tìm trong Portfolio và tài liệu liên quan…", workingSlow:"MoteLona đang xử lý thêm một chút. Câu hỏi gọn thường nhận câu trả lời nhanh hơn.", workingVerySlow:"Gemini có thể cần một chút thời gian. Nếu Gemini chưa phản hồi, mình sẽ dùng câu trả lời cục bộ khi có.", requestTimedOut:"Yêu cầu đã quá thời gian chờ. Hãy thử câu ngắn hơn hoặc gửi lại.", retry:"Thử lại", requestFailed:"Chưa nhận được câu trả lời. Hãy kiểm tra backend và cấu hình Gemini, sau đó thử lại.",
+      greetingTip:"Thử hỏi về website này", promptProjects:"Dự án trong Portfolio", promptCapabilities:"MoteLona có thể giúp gì?", promptPrivacy:"Dữ liệu chat và quyền riêng tư", promptDatabase:"Portfolio đang có những thông tin nào?", suggestionsAria:"Gợi ý câu hỏi", webDisabled:"Tìm kiếm trên Internet hiện tạm thời không khả dụng.",
+      stackAria:"Công nghệ sử dụng", previewAria:"Các chức năng MoteLona", projectKicker:"TRỢ LÝ PORTFOLIO SONG NGỮ · JAVA · GEMINI 4 HYDROGEN", projectTitle:"MoteLona — Trợ lý AI cho website", projectDescription:"Trợ lý song ngữ tra cứu dữ liệu Portfolio công khai và tài liệu dự án. Khi cần tổng hợp, backend gửi một request Gemini 4 Hydrogen; nếu Gemini lỗi, MoteLona đánh dấu fallback cục bộ.", projectStatus:"Bạn có thể hỏi về Portfolio, nhờ giải thích một đoạn văn hoặc tìm trong tài liệu dự án.", learnMore:"Xem chi tiết dự án", projectAria:"Mở trang giới thiệu dự án MoteLona",
       navDone:"Đang chuyển đến mục bạn yêu cầu.", navMissing:"Không tìm thấy mục đó trong phiên bản trang này.", localAI:"Tra cứu Portfolio", actionDone:"Đã thực hiện hành động", sourceWebsite:"Ngữ cảnh website", sourceGlossary:"Từ điển tích hợp", sourceModel:"AI MoteLona", saved:"Đã lưu bộ nhớ.", forgotten:"Đã xóa những mục bộ nhớ phù hợp.", memoryOffNotice:"Bộ nhớ dài hạn đang tắt. Mở Quyền riêng tư và bộ nhớ để bật trước khi yêu cầu ghi nhớ.",
-      termLevels:"Mức giải thích", basic:"Cơ bản", technical:"Kỹ thuật", deep:"Chuyên sâu", explain:"Giải thích", exportData:"Xuất dữ liệu đã lưu", deleteHistory:"Xóa lịch sử đã lưu", deleteMemories:"Xóa toàn bộ bộ nhớ đã lưu", confirmDeleteHistory:"Xóa lịch sử chat đã lưu của phiên này?", confirmDeleteMemories:"Xóa tất cả bộ nhớ đã lưu? Thao tác này không thể hoàn tác.", historyDeleted:"Đã xóa lịch sử chat đã lưu.", memoriesDeleted:"Đã xóa toàn bộ bộ nhớ đã lưu.", settingsSaved:"Đã lưu lựa chọn quyền riêng tư.", settingsNotPersisted:"Không thể lưu lựa chọn trong bộ nhớ trình duyệt; cài đặt có thể bị đặt lại khi đóng trang.", historyDisableDeleteFailed:"Đã tắt việc ghi lịch sử mới nhưng không xóa được lịch sử đã lưu trước đó. Hãy thử Xóa lịch sử đã lưu khi backend hoạt động.", webSearch:"Tìm web", webSearchOn:"Tìm web: bật", webSearchOff:"Tìm web: tắt", webSearchHelp:"Khi bật, tìm kiếm web công khai lấy nguồn để API 1 phân tích và trích dẫn. API 2 có thể trình bày câu trả lời; tìm Portfolio và tài liệu dự án luôn bật.", webSearchSource:"Nguồn web tham khảo", webSearchHeading:"Nguồn được trích dẫn", webSearchPrompt:"Tìm trên Internet:", webSearchFailed:"Chưa hoàn tất tìm web. Hãy kiểm tra cấu hình tìm kiếm rồi thử lại.", webSearchNoResults:"Không có nguồn web nào được trích dẫn.", navHighlightMissing:"Đã đến mục liên quan nhưng không tìm thấy chính xác cụm từ để tô vàng."
+      termLevels:"Mức giải thích", basic:"Cơ bản", technical:"Kỹ thuật", deep:"Chuyên sâu", explain:"Giải thích", exportData:"Xuất dữ liệu đã lưu", deleteHistory:"Xóa lịch sử đã lưu", deleteMemories:"Xóa toàn bộ bộ nhớ đã lưu", confirmDeleteHistory:"Xóa lịch sử chat đã lưu của phiên này?", confirmDeleteMemories:"Xóa tất cả bộ nhớ đã lưu? Thao tác này không thể hoàn tác.", historyDeleted:"Đã xóa lịch sử chat đã lưu.", memoriesDeleted:"Đã xóa toàn bộ bộ nhớ đã lưu.", settingsSaved:"Đã lưu lựa chọn quyền riêng tư.", settingsNotPersisted:"Không thể lưu lựa chọn trong bộ nhớ trình duyệt; cài đặt có thể bị đặt lại khi đóng trang.", historyDisableDeleteFailed:"Đã tắt việc ghi lịch sử mới nhưng không xóa được lịch sử đã lưu trước đó. Hãy thử Xóa lịch sử đã lưu khi backend hoạt động.", webSearch:"Tìm web", webSearchOn:"Tìm web: bật", webSearchOff:"Tìm web: tắt", webSearchHelp:"Khi bật, MoteLona sẽ tìm nguồn công khai trên web để hỗ trợ câu trả lời và dẫn nguồn. Trợ lý vẫn có thể tìm trong Portfolio và tài liệu dự án.", webSearchSource:"Nguồn web tham khảo", webSearchHeading:"Nguồn được trích dẫn", webSearchPrompt:"Tìm trên Internet:", webSearchFailed:"Chưa hoàn tất tìm web. Hãy kiểm tra cấu hình tìm kiếm rồi thử lại.", webSearchNoResults:"Không có nguồn web nào được trích dẫn.", navHighlightMissing:"Đã đến mục liên quan nhưng không tìm thấy chính xác cụm từ để tô vàng."
     }
   };
   Object.assign(dict.en, {
@@ -112,7 +112,7 @@
     {term:"Knowledge Base", vi:"Kho kiến thức", en:"Knowledge Base", enDef:"A structured collection of trusted information that an application searches to answer domain-specific questions.", viDef:"Tập hợp thông tin có cấu trúc và được kiểm soát để ứng dụng tìm kiếm khi trả lời câu hỏi theo lĩnh vực."},
     {term:"Machine Learning", vi:"Machine Learning", en:"Machine Learning", enDef:"A branch of AI where algorithms learn patterns from data; rule-based AI does not necessarily use it.", viDef:"Nhánh AI trong đó thuật toán học quy luật từ dữ liệu; AI dựa trên luật không nhất thiết sử dụng Machine Learning."},
     {term:"AI Model", vi:"Mô hình AI", en:"AI Model", enDef:"A computational model designed or trained to map inputs to outputs such as classifications, predictions, or generated text.", viDef:"Mô hình tính toán được thiết kế hoặc huấn luyện để ánh xạ đầu vào thành đầu ra như phân loại, dự đoán hoặc văn bản."},
-    {term:"Portfolio fallback", vi:"Chế độ dự phòng theo Portfolio", en:"Portfolio retrieval fallback", enDef:"When neither API 1 answer key is configured, MoteLona uses local rules, glossary entries, and retrieved Portfolio facts. It is not a generative language model.", viDef:"Khi chưa cấu hình khóa API 1, MoteLona dùng luật cục bộ, từ điển và dữ kiện Portfolio được truy xuất. Đây không phải mô hình ngôn ngữ tạo sinh."},
+    {term:"Portfolio fallback", vi:"Chế độ dự phòng theo Portfolio", en:"Portfolio retrieval fallback", enDef:"When Gemini is not configured or does not respond, MoteLona can return built-in definitions, published Portfolio facts or locally retrieved document passages. The interface labels this fallback and does not present it as a Gemini answer.", viDef:"Khi chưa cấu hình key Gemini, MoteLona vẫn có thể trả lời dựa trên từ điển tích hợp và thông tin Portfolio. Câu trả lời cục bộ không tự tạo nội dung mới."},
     {term:"Spring Boot", vi:"Spring Boot", en:"Spring Boot", enDef:"A Java framework that simplifies building stand-alone Spring applications.", viDef:"Framework Java giúp đơn giản hóa việc xây dựng ứng dụng Spring độc lập."},
     {term:"MongoDB", vi:"MongoDB", en:"MongoDB", enDef:"A document database that stores flexible BSON documents in collections and supports indexes for common queries.", viDef:"Cơ sở dữ liệu dạng document, lưu dữ liệu BSON linh hoạt trong collection và hỗ trợ index cho các truy vấn thường dùng."},
     {term:"Java", vi:"Java", en:"Java", enDef:"A statically typed, object-oriented programming language commonly executed on the Java Virtual Machine.", viDef:"Ngôn ngữ lập trình hướng đối tượng, kiểu tĩnh, thường chạy trên Java Virtual Machine."},
@@ -128,16 +128,16 @@
   customGlossary.forEach(mergeGlossaryTerm);
   const termExamples = {
     "REST API": {en:"The website sends JSON requests to Java endpoints such as POST /api/v1/chat and GET /api/ai/health.",vi:"Website gửi yêu cầu JSON đến các endpoint Java như POST /api/v1/chat và GET /api/ai/health."},
-    "Backend": {en:"The Java backend validates input, checks topic scope, searches the current page and MongoDB Portfolio data, calls Gemini API 1 only when synthesis is needed, then uses API 2 to present its answer when key 3 is configured. It stores only consented data in MongoDB.",vi:"Backend Java kiểm tra đầu vào và phạm vi câu hỏi, tìm trong trang và dữ liệu Portfolio, chỉ gọi Gemini API 1 khi cần tổng hợp, rồi dùng API 2 để trình bày câu trả lời nếu có khóa 3. Dữ liệu chỉ được lưu vào MongoDB khi người dùng cho phép."},
+    "Backend": {en:"The Java backend checks scope and searches public Portfolio records and project documents. When synthesis is needed, it sends one request to gemini-4-hydrogen using GEMINI_API_KEY_1. It does not retry another key or model; failures use a labeled local fallback. History and memory are saved only with consent.",vi:"Backend Java kiểm tra phạm vi, tìm bản ghi Portfolio công khai và tài liệu dự án. Khi cần tổng hợp, backend gửi một request tới gemini-4-hydrogen bằng GEMINI_API_KEY_1. Hệ thống không thử key hay model khác; khi lỗi sẽ dùng fallback cục bộ có ghi rõ. History và memory chỉ lưu khi có consent."},
     "Frontend": {en:"HTML, CSS, and JavaScript create the chat interface and send questions to the Java backend.",vi:"HTML, CSS và JavaScript tạo giao diện chat rồi gửi câu hỏi đến backend Java."},
-    "NLP": {en:"MoteLona uses local text processing to find relevant page passages before API 1 forms an answer; API 2 may then present that answer.",vi:"MoteLona xử lý văn bản cục bộ để tìm nội dung liên quan trên trang, sau đó API 1 tạo câu trả lời và API 2 có thể trình bày lại câu đó."},
+    "NLP": {en:"MoteLona finds relevant page and document passages with local text matching. When synthesis is needed, it sends one request to gemini-4-hydrogen; no second presentation request is sent.",vi:"MoteLona tìm đoạn liên quan trên trang và trong tài liệu bằng so khớp văn bản cục bộ. Khi cần tổng hợp, backend gửi một request gemini-4-hydrogen; không gửi request thứ hai để trình bày lại."},
     "TF-IDF": {en:"TF-IDF gives higher weight to useful terms that distinguish one Portfolio text passage from other passages.",vi:"TF-IDF tăng trọng số cho những từ hữu ích giúp phân biệt một đoạn Portfolio với các đoạn khác."},
     "Cosine Similarity": {en:"MoteLona compares the vector for a user question with vectors for content passages to rank relevant text.",vi:"MoteLona so sánh vector câu hỏi với vector các đoạn nội dung để xếp hạng văn bản liên quan."},
     "Intent Classification": {en:"The local classifier maps messages to intents such as skills, projects, education, experience, and contact.",vi:"Bộ phân loại cục bộ ánh xạ tin nhắn vào các ý định như kỹ năng, dự án, học vấn, kinh nghiệm và liên hệ."},
     "Knowledge Base": {en:"The assistant retrieves facts from visible page text, published Portfolio records, and active MongoDB knowledge items.",vi:"Trợ lý truy xuất dữ kiện từ nội dung trang, bản ghi Portfolio đã công khai và mục kiến thức đang hoạt động trong MongoDB."},
-    "Portfolio fallback": {en:"Without either API 1 key, MoteLona can answer from glossary entries and retrieved Portfolio facts; local retrieval is not a generative language model.",vi:"Khi chưa cấu hình khóa API 1, MoteLona trả lời dựa trên từ điển và dữ kiện Portfolio được tìm thấy; chế độ cục bộ không phải mô hình ngôn ngữ tạo sinh."},
-    "Machine Learning": {en:"MoteLona uses Google Gemini API 1 for hosted answers and Gemini API 2 for presentation. It does not train Gemini from chat; local page search still uses text similarity.",vi:"MoteLona dùng Google Gemini API 1 để tạo câu trả lời và API 2 để trình bày. Hệ thống không huấn luyện Gemini từ chat; tìm kiếm trang vẫn dùng độ tương đồng văn bản."},
-    "AI Model": {en:"MoteLona gửi yêu cầu từ backend Java: API 1 dùng khóa 1 rồi khóa 2 khi gặp HTTP 401, 403 hoặc 429; API 2 dùng khóa 3 và không thay đổi dữ kiện từ API 1. Các khóa chỉ ở máy chủ; Google có thể dùng nội dung Free để cải thiện sản phẩm.",vi:"MoteLona gửi yêu cầu từ backend Java: API 1 dùng khóa 1 rồi khóa 2 khi gặp HTTP 401, 403 hoặc 429; API 2 dùng khóa 3 và không thay đổi dữ kiện của API 1. Các khóa chỉ ở máy chủ; Google có thể dùng nội dung Free để cải thiện sản phẩm."},
+    "Portfolio fallback": {en:"When no Gemini key is set, MoteLona can still answer from built-in definitions and Portfolio information. This local fallback does not generate new text.",vi:"Khi Gemini chưa được cấu hình hoặc không phản hồi, MoteLona có thể trả lời bằng từ điển tích hợp, dữ kiện Portfolio công khai hoặc đoạn tài liệu truy xuất cục bộ. Giao diện ghi rõ đây là fallback, không xem như câu trả lời của Gemini."},
+    "Machine Learning": {en:"MoteLona uses one request to gemini-4-hydrogen for generated replies and local text matching for search. It does not train a model from chat.",vi:"MoteLona dùng một request gemini-4-hydrogen để tạo câu trả lời và so khớp văn bản cục bộ để tìm kiếm. Trợ lý không huấn luyện mô hình từ nội dung chat."},
+    "AI Model": {en:"When synthesis is needed, the Java backend sends one request to gemini-4-hydrogen using GEMINI_API_KEY_1. It never retries another key or model. On failure, it labels the local fallback and shows a safe HTTP status when available. Google may use Free-tier content to improve its products.",vi:"Khi cần tổng hợp, backend Java gửi một request tới gemini-4-hydrogen bằng GEMINI_API_KEY_1. Hệ thống không thử key hay model khác. Khi lỗi, giao diện đánh dấu fallback cục bộ và nêu HTTP status an toàn khi có. Google có thể dùng nội dung Free tier để cải thiện sản phẩm."},
     "MongoDB": {en:"MoteLona stores published Portfolio records in collections, embeds each project's technologies, and keeps chat messages as separate documents.",vi:"MoteLona lưu Portfolio trong các collection, nhúng công nghệ trong document dự án và lưu mỗi tin nhắn chat thành document riêng."},
     "Spring Boot": {en:"Spring Boot starts the Java REST backend and wires controllers, services, and configuration.",vi:"Spring Boot khởi chạy backend REST Java và kết nối controller, service cùng cấu hình."},
     "Java": {en:"Java handles API endpoints, text processing, intent classification, retrieval, business logic, and database access.",vi:"Java xử lý endpoint, văn bản, phân loại ý định, truy xuất dữ liệu, nghiệp vụ và truy cập cơ sở dữ liệu."},
@@ -227,7 +227,7 @@
       '<div class="motelona-ai-suggestions" data-motelona-suggestions data-i18n-aria="suggestionsAria" aria-label="Suggested questions"><button class="motelona-ai-chip" type="button" data-prompt="promptProjects" data-question-vi="Kể về các dự án trong Portfolio" data-question-en="List the projects in this Portfolio">Portfolio projects</button><button class="motelona-ai-chip" type="button" data-prompt="promptCapabilities" data-question-vi="MoteLona có thể giúp gì?" data-question-en="What can MoteLona help me with?">What MoteLona can do</button><button class="motelona-ai-chip" type="button" data-prompt="promptPrivacy" data-question-vi="MoteLona xử lý dữ liệu chat thế nào?" data-question-en="How does MoteLona handle chat data?">Chat data and privacy</button><button class="motelona-ai-chip" type="button" data-prompt="promptDatabase" data-question-vi="Dữ liệu Portfolio database hiện có gì?" data-question-en="What data is in the Portfolio database?">Portfolio database data</button></div>' +
       '<form class="motelona-ai-compose" data-motelona-form><textarea class="motelona-ai-input" data-motelona-input rows="1" maxlength="3000" aria-label="Ask MoteLona" placeholder="Ask a question…"></textarea><button class="motelona-ai-send" data-motelona-send type="submit" aria-label="Send message">➤</button></form>' +
       '<footer class="motelona-ai-footer"><span data-i18n="localAI">Portfolio and glossary fallback</span><button type="button" data-motelona-clear data-i18n="clear">Clear this chat</button></footer>' +
-      '<div class="motelona-ai-consent" data-motelona-consent><h3 data-i18n="settingsTitle">Privacy controls</h3><p data-i18n="settingsDescription">Gemini API 1 uses keys 1/2 and API 2 uses key 3. API 2 failure keeps the API 1 answer. Google Free-tier content may be used to improve products; do not enter passwords, API keys, or sensitive personal information.</p><label class="motelona-ai-consent__row"><input type="checkbox" data-history-consent><span data-i18n="historyLabel">Save chat history to the MongoDB database</span></label><label class="motelona-ai-consent__row"><input type="checkbox" data-memory-consent><span data-i18n="memoryLabel">Allow long-term memory only when I explicitly ask</span></label><p data-i18n="onlineLabel">Optional public web search runs only when requested.</p><div class="motelona-ai-consent__actions"><button class="motelona-ai-primary" type="button" data-save-consent data-i18n="saveSettings">Save choices</button><button type="button" data-cancel-consent data-i18n="cancel">Cancel</button><button type="button" data-export-data data-i18n="exportData">Export saved data</button><button type="button" data-delete-history data-i18n="deleteHistory">Delete saved history</button><button type="button" data-delete-memories data-i18n="deleteMemories">Delete all saved memories</button></div></div>' +
+      '<div class="motelona-ai-consent" data-motelona-consent><h3 data-i18n="settingsTitle">Privacy controls</h3><p data-i18n="settingsDescription">MoteLona answers from Portfolio information when it can. Questions that need synthesis are sent to Gemini in one request using the backend key. Google Free-tier content may be used to improve products; avoid sensitive information.</p><label class="motelona-ai-consent__row"><input type="checkbox" data-history-consent><span data-i18n="historyLabel">Save chat history to the MongoDB database</span></label><label class="motelona-ai-consent__row"><input type="checkbox" data-memory-consent><span data-i18n="memoryLabel">Allow long-term memory only when I explicitly ask</span></label><p data-i18n="onlineLabel">Optional public web search runs only when requested.</p><div class="motelona-ai-consent__actions"><button class="motelona-ai-primary" type="button" data-save-consent data-i18n="saveSettings">Save choices</button><button type="button" data-cancel-consent data-i18n="cancel">Cancel</button><button type="button" data-export-data data-i18n="exportData">Export saved data</button><button type="button" data-delete-history data-i18n="deleteHistory">Delete saved history</button><button type="button" data-delete-memories data-i18n="deleteMemories">Delete all saved memories</button></div></div>' +
     '<button class="motelona-ai-resize-handle" type="button" data-motelona-resize aria-label="Drag the corner to resize" title="Drag the corner to resize"></button>' +
     '</section>' +
     '<aside class="motelona-ai-popover" data-motelona-popover hidden role="dialog" aria-modal="false"><button class="motelona-ai-icon-button motelona-ai-popover__close" type="button" data-popover-close aria-label="Close">×</button><h4 data-popover-title></h4><p data-popover-content></p><a class="motelona-ai-popover__source" data-popover-source target="_blank" rel="noopener noreferrer" hidden></a><div class="motelona-ai-popover__actions"><button class="motelona-ai-chip" type="button" data-popover-search></button><button class="motelona-ai-chip" type="button" data-popover-highlight></button></div></aside>';
@@ -509,75 +509,81 @@
   }
   function setStatus(state, text) { statusEl.dataset.state = state; statusText.textContent = text; }
   function addMessage(role, content, source, isError) {
-    const item = el("div",{class:"motelona-ai-message motelona-ai-message--" + role + (isError ? " motelona-ai-message--error" : "")},String(content || ""));
+    const text = normalizeMessageText(content, role === "assistant");
+    const item = el("div",{class:"motelona-ai-message motelona-ai-message--" + role + (isError ? " motelona-ai-message--error" : "")});
+    const body = el("div", { class: "motelona-ai-message__body" });
+    if (role === "assistant") renderMarkdown(body, text);
+    else body.textContent = text;
+    item.appendChild(body);
     if (source && role === "assistant") item.appendChild(el("span",{class:"motelona-ai-message__meta"},source));
     messagesEl.appendChild(item); messagesEl.scrollTop = messagesEl.scrollHeight;
-    if (role === "user" || role === "assistant") messages.push({role: role === "user" ? "user" : "assistant", content:String(content || "").slice(0,2500)});
+    if (role === "user" || role === "assistant") messages.push({role: role === "user" ? "user" : "assistant", content:text.slice(0,2500)});
     return item;
   }
-  function addVisualBlocks(messageNode, blocks) {
-    const allowed = new Set(["paragraph", "bullets", "table", "metric", "timeline", "chart"]);
-    if (!messageNode || !Array.isArray(blocks) || !blocks.length) return;
-    const group = el("div", { class: "motelona-ai-visual-blocks" });
-    blocks.slice(0, 8).forEach(block => {
-      if (!block || !allowed.has(block.type)) return;
-      const section = el("section", { class: "motelona-ai-visual-block motelona-ai-visual-block--" + block.type });
-      const title = String(block.title || "").trim().slice(0, 140);
-      if (title) section.appendChild(el("h4", {}, title));
-      if (block.type === "paragraph" || block.type === "metric") {
-        const text = String(block.text || "").trim().slice(0, 2400);
-        if (text) section.appendChild(el(block.type === "metric" ? "strong" : "p", {}, text));
-      } else if (block.type === "bullets" || block.type === "timeline") {
-        const items = Array.isArray(block.items) ? block.items.filter(value => typeof value === "string").slice(0, 12) : [];
-        if (items.length) {
-          const list = el(block.type === "timeline" ? "ol" : "ul", {});
-          items.forEach(value => list.appendChild(el("li", {}, value.slice(0, 800))));
-          section.appendChild(list);
-        }
-      } else if (block.type === "table") {
-        const headers = Array.isArray(block.headers) ? block.headers.filter(value => typeof value === "string").slice(0, 6) : [];
-        const rows = Array.isArray(block.rows) ? block.rows.slice(0, 12) : [];
-        if (headers.length && rows.length) {
-          const table = el("table", { class: "motelona-ai-visual-table" });
-          if (title) table.appendChild(el("caption", {}, title));
-          const head = el("thead", {}), headerRow = el("tr", {});
-          headers.forEach(value => headerRow.appendChild(el("th", { scope: "col" }, value.slice(0, 240))));
-          head.appendChild(headerRow); table.appendChild(head);
-          const body = el("tbody", {});
-          rows.forEach(row => {
-            if (!Array.isArray(row) || row.length !== headers.length) return;
-            const tr = el("tr", {});
-            row.forEach(value => tr.appendChild(el("td", {}, String(value || "").slice(0, 800))));
-            body.appendChild(tr);
-          });
-          table.appendChild(body); section.appendChild(table);
-        }
-      } else if (block.type === "chart") {
-        const labels = Array.isArray(block.labels) ? block.labels.filter(value => typeof value === "string").slice(0, 12) : [];
-        const values = Array.isArray(block.values) ? block.values.slice(0, 12).map(Number) : [];
-        if (labels.length >= 2 && labels.length === values.length && values.every(Number.isFinite)) {
-          const description = String(block.description || title || "Chart data").slice(0, 500);
-          const chart = el("div", { class: "motelona-ai-chart", role: "group", "aria-label": description });
-          if (block.description) chart.appendChild(el("p", { class: "motelona-ai-chart__description" }, description));
-          const maximum = Math.max(1, ...values.map(value => Math.abs(value)));
-          labels.forEach((label, index) => {
-            const row = el("div", { class: "motelona-ai-chart__row" });
-            row.appendChild(el("span", { class: "motelona-ai-chart__label" }, label.slice(0, 240)));
-            const track = el("span", { class: "motelona-ai-chart__track", "aria-hidden": "true" });
-            const bar = el("span", { class: "motelona-ai-chart__bar" });
-            bar.style.width = Math.min(100, Math.max(0, Math.abs(values[index]) / maximum * 100)) + "%";
-            track.appendChild(bar); row.appendChild(track);
-            row.appendChild(el("span", { class: "motelona-ai-chart__value" }, String(values[index])));
-            chart.appendChild(row);
-          });
-          section.appendChild(chart);
-          const equivalent = el("p", { class: "motelona-ai-sr-only" }, description + ". " + labels.map((label, index) => label + ": " + values[index]).join("; "));
-          section.appendChild(equivalent);
-        }
+  function normalizeMessageText(value, removeRawMarkup) {
+    let text = String(value == null ? "" : value).replace(/\r\n?/g, "\n").replace(/\\r\\n/g, "\n")
+      .replace(/\\n/g, "\n").replace(/\\t/g, "\t");
+    if (removeRawMarkup) {
+      text = text.replace(/<code\b[^>]*>/gi, "`").replace(/<\/code\s*>/gi, "`")
+        .replace(/<br\s*\/?>/gi, "\n").replace(/<\/p\s*>/gi, "\n\n")
+        .replace(/<[^>\r\n]*>/g, "");
+    }
+    return text;
+  }
+  function renderInlineMarkdown(parent, text) {
+    const pattern = /(\[[^\]\n]+\]\(https?:\/\/[^)\s]+\)|\*\*[^*\n]+\*\*|__[^_\n]+__|`[^`\n]+`|\*[^*\n]+\*|_[^_\n]+_)/g;
+    let offset = 0, match;
+    while ((match = pattern.exec(text))) {
+      if (match.index > offset) parent.appendChild(document.createTextNode(text.slice(offset, match.index)));
+      const token = match[0];
+      const link = token.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
+      if (link) {
+        const href = safeExternalUrl(link[2]);
+        if (href) parent.appendChild(el("a", { href, target: "_blank", rel: "noopener noreferrer" }, link[1]));
+        else parent.appendChild(document.createTextNode(token));
+      } else if ((token.startsWith("**") && token.endsWith("**")) || (token.startsWith("__") && token.endsWith("__"))) {
+        parent.appendChild(el("strong", {}, token.slice(2, -2)));
+      } else if (token.startsWith("`") && token.endsWith("`")) {
+        parent.appendChild(el("code", {}, token.slice(1, -1)));
+      } else {
+        parent.appendChild(el("em", {}, token.slice(1, -1)));
       }
-      if (section.childElementCount) group.appendChild(section);
-    });
-    if (group.childElementCount) messageNode.appendChild(group);
+      offset = pattern.lastIndex;
+    }
+    if (offset < text.length) parent.appendChild(document.createTextNode(text.slice(offset)));
+  }
+  function renderMarkdown(parent, text) {
+    const lines = String(text || "").split("\n");
+    let paragraph = [], list = null, listType = "";
+    function flushParagraph() {
+      if (!paragraph.length) return;
+      const node = el("p", {});
+      renderInlineMarkdown(node, paragraph.join(" ").trim());
+      parent.appendChild(node);
+      paragraph = [];
+    }
+    function flushList() { if (list) parent.appendChild(list); list = null; listType = ""; }
+    for (const line of lines) {
+      const heading = line.match(/^\s{0,3}(#{1,3})\s+(.+)$/);
+      const unordered = line.match(/^\s*[-*+]\s+(.+)$/);
+      const ordered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+      if (!line.trim()) { flushParagraph(); flushList(); continue; }
+      if (heading) {
+        flushParagraph(); flushList();
+        const node = el("h" + Math.min(4, heading[1].length + 1), {});
+        renderInlineMarkdown(node, heading[2]); parent.appendChild(node); continue;
+      }
+      if (unordered || ordered) {
+        flushParagraph();
+        const type = unordered ? "ul" : "ol";
+        if (list && listType !== type) flushList();
+        if (!list) { list = el(type, {}); listType = type; }
+        const item = el("li", {});
+        renderInlineMarkdown(item, (unordered || ordered)[1]); list.appendChild(item); continue;
+      }
+      flushList(); paragraph.push(line.trim());
+    }
+    flushParagraph(); flushList();
   }
   function addWebResults(results) {
     const validResults = Array.isArray(results) ? results.filter(item => item && safeExternalUrl(item.url)) : [];
@@ -665,15 +671,10 @@
     try {
       const h = await fetchJson(API_BASE + "/api/ai/health",{method:"GET"},4500);
       if (h.backend === "up" && h.chatReady === true && h.modelConfigured === true) {
-        const providers = Array.isArray(h.configuredProviders) && h.configuredProviders.length
-          ? h.configuredProviders.join(" → ") : String(h.provider || "model");
-        const presentation = h.presentationApiConfigured
-          ? (language === "vi" ? " · API 2 sẵn sàng" : " · API 2 ready")
-          : (language === "vi" ? " · API 2 sẽ dùng câu trả lời dự phòng" : " · API 2 will use the answer fallback");
-        setStatus("online", (language === "vi" ? "API 1 sẵn sàng · Gemini: " : "API 1 ready · Gemini: ") + providers + presentation);
+        setStatus("online", language === "vi" ? "Đã sẵn sàng · Gemini 4 Hydrogen đã được cấu hình" : "Ready · Gemini 4 Hydrogen is configured");
         healthRetryDelay = 2000;
       } else if (h.backend === "up" && h.chatReady === true && h.fallbackEnabled === true) {
-        setStatus("online", language === "vi" ? "Đang dùng tra cứu Portfolio cục bộ; API 1/API 2 chưa cấu hình. Bật Tìm web nếu cần nguồn công khai." : "Local Portfolio retrieval is ready; API 1/API 2 are not configured. Enable Web search for public sources.");
+        setStatus("online", language === "vi" ? "Đã sẵn sàng · mình vẫn có thể trả lời từ Portfolio khi chưa cấu hình Gemini" : "Ready · I can still answer from the Portfolio without Gemini");
         healthRetryDelay = 2000;
       } else if (h.backend === "up") {
         setStatus("offline", language === "vi" ? "Backend chưa sẵn sàng. Đang thử kết nối lại…" : "The backend is not ready. Retrying…");
@@ -769,13 +770,11 @@
       ];
       const response = await fetchJson(API_BASE + (requestMode === "explain" ? "/api/ai/explain" : "/api/v1/chat"),{
         method:"POST", body:JSON.stringify(requestBody)
-      },searchRequested ? 100000 : 25000);
+      },searchRequested ? 100000 : 35000);
       typing.remove();
       const responseText = response.message || response.answer || (language === "vi" ? "Backend không trả về nội dung." : "The backend returned no content.");
       const sourceLabel = response.source === "gemini" ? t("sourceModel") : (response.source === "local-knowledge-fallback" ? t("localAI") : (response.source || (response.aiPowered ? t("sourceModel") : t("sourceWebsite"))));
       const answerMessage = addMessage("assistant",responseText,sourceLabel);
-      if (response.presentationStatus) answerMessage.dataset.presentationStatus = String(response.presentationStatus);
-      addVisualBlocks(answerMessage, response.visualBlocks);
       if (response.webResults) addWebResults(response.webResults);
       if (requestMode === "explain") addExplanationActions(answerMessage, text, responseText, response.webResults);
       if (response.action && response.action.type === "navigate") performNavigation(response.action.target, response.action.term);

@@ -638,6 +638,18 @@
 .motelona-ai-panel .motelona-ai-status { font-size: .76rem; line-height: 1.45; }
 .motelona-ai-panel .motelona-ai-message { font-size: .95rem; line-height: 1.62; }
 .motelona-ai-panel .motelona-ai-message__meta { font-size: .72rem; line-height: 1.4; }
+.motelona-ai-message { white-space: normal; }
+.motelona-ai-message--user .motelona-ai-message__body { white-space: pre-wrap; }
+.motelona-ai-message__body > :first-child { margin-top: 0; }
+.motelona-ai-message__body > :last-child { margin-bottom: 0; }
+.motelona-ai-message__body p { margin: .15em 0 .7em; }
+.motelona-ai-message__body h3,
+.motelona-ai-message__body h4 { margin: .35em 0 .45em; font-size: 1em; line-height: 1.35; }
+.motelona-ai-message__body ul,
+.motelona-ai-message__body ol { margin: .25em 0 .7em; padding-left: 1.35em; }
+.motelona-ai-message__body li + li { margin-top: .25em; }
+.motelona-ai-message__body code { padding: .08em .32em; border-radius: 5px; background: color-mix(in srgb,var(--motelona-accent) 12%,transparent); font-size: .9em; }
+.motelona-ai-message__body a { color: var(--motelona-accent); text-underline-offset: 2px; }
 .motelona-ai-panel .motelona-ai-search-results { font-size: .9rem; line-height: 1.55; }
 .motelona-ai-panel .motelona-ai-popover h4 { font-size: 1rem; }
 .motelona-ai-panel .motelona-ai-popover p { font-size: .92rem; line-height: 1.62; }

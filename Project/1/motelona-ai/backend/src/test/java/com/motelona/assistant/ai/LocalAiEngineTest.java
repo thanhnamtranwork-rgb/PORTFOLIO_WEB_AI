@@ -25,6 +25,18 @@ class LocalAiEngineTest {
     }
 
     @Test
+    void listsOnlyPublishedProjectsForTheWebsiteSuggestionWording() {
+        String context = "PUBLIC PROJECTS (verified Portfolio records):\nPROJECT_CARD_COUNT:1\n"
+                + "PROJECT_CARD_BEGIN\ntitle=MoteLona\nsummary=A bilingual Portfolio assistant.\nPROJECT_CARD_END";
+
+        String answer = engine.quickAnswer("List the projects in this Portfolio", "en", context, "");
+
+        assertTrue(answer.contains("MoteLona"));
+        assertTrue(answer.contains("bilingual Portfolio assistant"));
+        assertFalse(answer.contains("database"));
+    }
+
+    @Test
     void doesNotInventOwnerFactsWhenContextIsMissing() {
         String answer = engine.chat("Bạn đã học ở trường nào?", "vi", "", "");
         assertTrue(answer.contains("chưa có nội dung") || answer.contains("chưa tìm thấy"));

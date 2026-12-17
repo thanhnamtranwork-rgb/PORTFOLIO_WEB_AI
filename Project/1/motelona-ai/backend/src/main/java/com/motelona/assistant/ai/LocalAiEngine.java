@@ -29,9 +29,15 @@ public class LocalAiEngine {
         boolean vi = "vi".equalsIgnoreCase(language);
         String productAnswer = productHelpAnswer(message, vi, websiteContext);
         if (productAnswer != null) return productAnswer;
+        if (isGeminiKeyQuestion(message)) {
+            return geminiKeyAnswer(vi, classifier.classify(message).intent() == Intent.CAPABILITIES);
+        }
         Classification classification = classifier.classify(message);
         Intent intent = classification.intent();
         if (isFollowUp(message)) return null;
+
+        String projectAnswer = projectInventoryAnswer(message, websiteContext, vi);
+        if (projectAnswer != null) return projectAnswer;
 
         if (intent == Intent.CAPABILITIES) return capabilitiesAnswer(vi);
 
@@ -85,6 +91,8 @@ public class LocalAiEngine {
                 ? "Chào bạn! Mình là MoteLona. Bạn muốn trò chuyện hay tìm hiểu điều gì?"
                 : "Hi! I’m MoteLona. What would you like to talk about or find out?";
         if (intent == Intent.THANKS) return vi ? "Rất vui được hỗ trợ bạn! Bạn có thể hỏi tiếp về nội dung Portfolio." : "You’re welcome! Feel free to ask another question about the portfolio.";
+        String projectAnswer = projectInventoryAnswer(message, websiteContext, vi);
+        if (projectAnswer != null) return projectAnswer;
         if (intent == Intent.CAPABILITIES) return capabilitiesAnswer(vi);
 
         if (asksForDefinition(message)) {
@@ -130,8 +138,8 @@ public class LocalAiEngine {
                 "do you store my chat", "do you store my messages", "is my chat saved", "are my messages saved",
                 "where does my message go", "who can see my chat", "is my data sent")) {
             return vi
-                    ? "Lịch sử chat và bộ nhớ dài hạn có lựa chọn riêng trong Quyền riêng tư & bộ nhớ. Lịch sử chỉ được lưu khi bạn bật; bộ nhớ chỉ lưu khi bạn bật và chủ động yêu cầu ghi nhớ. Khi cần tổng hợp, API 1 dùng khóa 1 rồi khóa 2 nếu Google từ chối hoặc giới hạn khóa 1; API 2 dùng khóa 3 để trình bày câu trả lời. Nếu API 2 lỗi, ứng dụng giữ câu API 1. Đừng gửi mật khẩu hoặc khóa API."
-                    : "Chat history and long-term memory have separate controls under Privacy & memory. History is saved only when enabled; memory is saved only when enabled and you explicitly ask MoteLona to remember something. When synthesis is needed, API 1 uses key 1 and then key 2 if Google rejects or rate-limits key 1; API 2 uses key 3 to present the answer. If API 2 fails, MoteLona keeps API 1's answer. Do not share passwords or API keys.";
+                    ? "Lịch sử trò chuyện và bộ nhớ có nút bật riêng. Ứng dụng chỉ lưu khi bạn chủ động bật; để ghi nhớ điều gì, bạn cũng cần yêu cầu rõ. Khi câu hỏi cần Gemini, hệ thống gửi phần câu hỏi và thông tin liên quan để tạo câu trả lời. Đừng gửi mật khẩu hoặc khóa API vào chat."
+                    : "Chat history and memory have separate controls. The app saves them only when you turn them on; memory also requires an explicit request. When a question needs Gemini, the app sends the question and relevant context to generate an answer. Don't send passwords or API keys in chat.";
         }
         if (containsAny(q, "du lieu trong database", "database portfolio co gi", "database portfolio co nhung du lieu nao",
                 "database portfolio hien co nhung du lieu gi", "database co nhung gi", "du lieu mongodb", "du lieu trong mongo",
@@ -144,8 +152,8 @@ public class LocalAiEngine {
         if (containsAny(q, "api free", "free api", "api mien phi", "het quota", "he quota",
                 "provider loi", "model loi", "api cham", "api slow", "quota limit")) {
             return vi
-                    ? "MoteLona tìm câu trả lời trong Portfolio và tài liệu cục bộ trước; FAQ có căn cứ không cần gọi model. Câu cần tổng hợp sẽ dùng API 1: khóa 1 trước, khóa 2 nếu Google trả HTTP 401, 403 hoặc 429. API 2 dùng khóa 3 để trình bày câu của API 1; nếu API 2 lỗi thì vẫn trả câu API 1. Nếu API 1 không dùng được, MoteLona dùng câu cục bộ khi có hoặc đề nghị thử lại. Quota Google được chia sẻ theo project."
-                    : "MoteLona checks the Portfolio and local project files first, so supported FAQs do not need a model call. Questions needing synthesis use API 1: key 1 first, then key 2 if Google returns HTTP 401, 403 or 429. API 2 uses key 3 to present API 1's answer; if API 2 fails, the API 1 answer is still returned. If API 1 is unavailable, MoteLona uses a local answer when available or asks you to retry. Google quota is shared by project.";
+                    ? "MoteLona tìm trong Portfolio trước. Câu hỏi cần tổng hợp sẽ được gửi một lần tới Gemini bằng key phía backend. Nếu Gemini từ chối quyền truy cập hoặc giới hạn lượt gọi, MoteLona báo mã lỗi và dùng câu trả lời cục bộ; hệ thống không thử key khác."
+                    : "MoteLona checks the Portfolio first. Questions that need synthesis are sent once to Gemini with the backend key. If Gemini rejects access or rate limits the request, MoteLona reports the status and uses a local answer; it does not try another key.";
         }
         return null;
     }
@@ -194,8 +202,90 @@ public class LocalAiEngine {
 
     private String capabilitiesAnswer(boolean vi) {
         return vi
-                ? "MoteLona trả lời về hồ sơ, kỹ năng, dự án, học vấn, kinh nghiệm và liên hệ từ Portfolio/tài liệu dự án. Trợ lý cũng giải thích đoạn bạn chọn, tìm nguồn web khi bật, rồi đưa bạn tới mục phù hợp và tô sáng nội dung. FAQ có căn cứ được trả lời cục bộ; câu cần tổng hợp mới gọi model nếu có provider. Thử hỏi “Có những dự án nào?” hoặc bôi đen thuật ngữ rồi chọn Giải thích."
-                : "MoteLona answers questions about the profile, skills, projects, education, experience, and contact details using the Portfolio and project files. It can explain selected text, search public sources when enabled, and navigate to a relevant section while highlighting content. FAQs with evidence are answered locally; questions needing synthesis use a model when a provider is configured. Try “Which projects are listed?” or select a term and choose Explain.";
+                ? "Mình có thể giúp bạn tìm hiểu hồ sơ, kỹ năng, dự án, học vấn, kinh nghiệm và thông tin liên hệ trên website. Bạn cũng có thể chọn một đoạn để mình giải thích, bật Tìm web để tra cứu thông tin mới, hoặc nhờ mình mở mục phù hợp. Cứ hỏi tự nhiên như đang trò chuyện nhé."
+                : "I can help you explore the profile, skills, projects, education, experience, and contact details on this website. You can also select a passage for an explanation, turn on Web search for current information, or ask me to open a relevant section. Feel free to ask naturally.";
+    }
+
+    private String projectInventoryAnswer(String message, String context, boolean vi) {
+        if (message == null || context == null || !context.contains("PROJECT_CARD_COUNT:")) return null;
+        String query = TextVectorizer.normalize(message);
+        if (!containsAny(query, "ke ve cac du an", "cac du an", "du an nao", "liet ke du an", "liet ke cac du an",
+                "danh sach du an", "danh sach cac du an", "show me the projects", "show projects", "list projects",
+                "list the projects", "list all projects", "projects in this portfolio", "projects on this portfolio",
+                "which projects are in this portfolio", "what projects are in this portfolio",
+                "which projects", "what projects", "project portfolio", "portfolio projects")) return null;
+
+        List<Map<String, String>> cards = new java.util.ArrayList<>();
+        Map<String, String> card = null;
+        for (String line : context.split("\\R")) {
+            String value = line.trim();
+            if ("PROJECT_CARD_BEGIN".equals(value)) {
+                card = new HashMap<>();
+            } else if ("PROJECT_CARD_END".equals(value)) {
+                if (card != null && !card.isEmpty()) cards.add(card);
+                card = null;
+            } else if (card != null) {
+                int separator = value.indexOf('=');
+                if (separator > 0) card.put(value.substring(0, separator).trim(), cleanCardValue(value.substring(separator + 1)));
+            }
+        }
+
+        if (cards.isEmpty()) return vi
+                ? "Hiện Portfolio chưa có dự án nào được đăng công khai."
+                : "There are no published projects on this Portfolio yet.";
+
+        if (cards.size() == 1) {
+            Map<String, String> project = cards.get(0);
+            String title = firstNonBlank(project.get(vi ? "titleVi" : "title"), project.get("title"), project.get("titleVi"));
+            String summary = firstNonBlank(project.get(vi ? "summaryVi" : "summary"), project.get("summary"), project.get("summaryVi"));
+            return vi
+                    ? "Mình thấy Portfolio đang giới thiệu " + title + (summary.isBlank() ? "." : ". " + finishSentence(summary))
+                    : "I see this Portfolio featuring " + title + (summary.isBlank() ? "." : ". " + finishSentence(summary));
+        }
+
+        StringBuilder answer = new StringBuilder(vi
+                ? "Mình thấy Portfolio đang giới thiệu " + cards.size() + " dự án:\n"
+                : "I see " + cards.size() + " projects featured on this Portfolio:\n");
+        for (Map<String, String> project : cards) {
+            String title = firstNonBlank(project.get(vi ? "titleVi" : "title"), project.get("title"), project.get("titleVi"));
+            String summary = firstNonBlank(project.get(vi ? "summaryVi" : "summary"), project.get("summary"), project.get("summaryVi"));
+            answer.append("- ").append(title);
+            if (!summary.isBlank()) answer.append(" — ").append(finishSentence(summary));
+            answer.append('\n');
+        }
+        return answer.toString().trim();
+    }
+
+    private String cleanCardValue(String value) {
+        return value == null ? "" : value.replaceAll("(?i)</?code[^>]*>", "")
+                .replaceAll("<[^>]+>", "").replace("`", "").replaceAll("\\s+", " ").trim();
+    }
+
+    private String firstNonBlank(String... values) {
+        for (String value : values) if (value != null && !value.isBlank()) return value;
+        return "";
+    }
+
+    private String finishSentence(String value) {
+        String text = value.trim();
+        return text.matches(".*[.!?…]$") ? text : text + ".";
+    }
+
+    private boolean isGeminiKeyQuestion(String message) {
+        String q = TextVectorizer.normalize(message);
+        return containsAny(q, "api key", "api keys", "khoa api", "gemini key", "key gemini",
+                "them key", "them khoa", "tang key", "tang khoa", "them api", "tang api");
+    }
+
+    private String geminiKeyAnswer(boolean vi, boolean alsoAsksCapabilities) {
+        if (vi) {
+            String answer = "MoteLona hiện dùng một Gemini API key ở backend và không nhận key qua chat. Nếu gặp lỗi quyền truy cập, hãy kiểm tra model Gemini 4 Hydrogen trong Google AI Studio; khi Gemini không khả dụng, trợ lý sẽ dùng câu trả lời cục bộ.";
+            if (alsoAsksCapabilities) answer += "\n\nMình cũng có thể giúp bạn tìm hiểu hồ sơ và dự án, giải thích nội dung được chọn, tra cứu web khi bạn bật, hoặc mở mục phù hợp trên website.";
+            return answer;
+        }
+        String answer = "MoteLona currently uses one Gemini API key on the backend and does not accept keys in chat. If access is denied, check Gemini 4 Hydrogen access in Google AI Studio; the assistant uses a local answer when Gemini is unavailable.";
+        if (alsoAsksCapabilities) answer += "\n\nI can also help explore the profile and projects, explain selected content, search the web when enabled, or open a relevant section of the site.";
+        return answer;
     }
 
     private boolean containsAny(String text, String... phrases) {
@@ -238,18 +328,27 @@ public class LocalAiEngine {
         String intro = switch (intent) {
             case PROFILE -> vi ? "Theo thông tin hồ sơ được công khai trên Portfolio:" : "According to the public profile on this Portfolio:";
             case SKILLS -> vi ? "Theo danh sách kỹ năng/công nghệ trên Portfolio:" : "According to the skills and technologies listed on the Portfolio:";
-            case PROJECTS -> vi ? "Dữ liệu dự án hiện có trên Portfolio:" : "The project information currently available on the Portfolio:";
+            case PROJECTS -> vi ? "Mình thấy các dự án này trên Portfolio:" : "I found these projects on the Portfolio:";
             case EDUCATION -> vi ? "Theo dữ liệu học vấn trên Portfolio:" : "According to the education data on the Portfolio:";
             case EXPERIENCE -> vi ? "Theo dữ liệu kinh nghiệm trên Portfolio:" : "According to the experience data on the Portfolio:";
             case CONTACT -> vi ? "Thông tin liên hệ tìm thấy trong dữ liệu Portfolio:" : "Contact information found in the Portfolio data:";
             case CV -> vi ? "Thông tin CV tìm thấy trong dữ liệu Portfolio:" : "CV information found in the Portfolio data:";
-            default -> vi ? "Mình tìm thấy thông tin liên quan trong dữ liệu được cung cấp:" : "I found relevant information in the supplied data:";
+            default -> vi ? "Mình tìm được vài thông tin liên quan:" : "I found a few related details:";
         };
-        String body = passages.stream().limit(3).map(p -> "• " + p.text()).collect(Collectors.joining("\n"));
-        String note = vi
-                ? "\n\nMình chỉ tổng hợp dữ liệu đang có, không tự suy đoán những thông tin chưa được cung cấp."
-                : "\n\nI only summarize the available data and do not infer details that were not supplied.";
-        return intro + "\n" + body + note;
+        String body = passages.stream().limit(3).map(p -> cleanPassage(p.text()))
+                .filter(value -> !value.isBlank()).map(value -> "• " + value).collect(Collectors.joining("\n"));
+        return body.isBlank()
+                ? (vi ? "Mình chưa thấy thông tin đủ rõ để trả lời câu này." : "I couldn't find enough clear information to answer that.")
+                : intro + "\n" + body;
+    }
+
+    private String cleanPassage(String text) {
+        if (text == null) return "";
+        return text.trim()
+                .replaceFirst("(?s)^File: [^\\r\\n]+\\R", "")
+                .replaceAll("(?m)^\\s{0,3}#{1,6}\\s*", "")
+                .replaceAll("\\*\\*(.+?)\\*\\*", "$1")
+                .trim();
     }
 
     private String definitionText(GlossaryService.Definition d, boolean vi, String level) {
